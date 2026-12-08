@@ -1,39 +1,70 @@
 行业应用域名保存方案 · 2026-12-08
-本次保存 11 类、39 项、59 条主规则，分布在 10 份 .list 文件。签证、移民与出入境和综合政务门户共用一份。
+原方案保存 11 类、39 项、59 条主规则，初次分布在 10 份 .list 文件。整理后，这 59 条规则分布在下列 12 份清单。签证、移民与出入境和综合政务门户共用一份。
 14 个 Geosite 分组、44 条域名后缀和 1 条精确主机。domain: 匹配本域及其所有子域，full: 仅匹配指定主机。
-所有文件名均相对于本方案所在的 routing 目录。视频和银行类别追加到原有文件；设计类、通用门户类的新文件暂不加前缀。
+所有文件名均相对于本方案所在的 routing 目录。首次保存时，视频和银行类别追加到原有文件；当时设计类、通用门户类的新文件均无前缀。
 匹配顺序与排除
+当前 22 份清单独立加载，首次命中生效。下面每行一个文件，按从上到下的顺序配置。
+bulk-容器镜像.list
+bulk-对象存储.list
+bulk-开发库.list
+bulk-视频与媒体分发.list
+bulk-操作系统与软件更新.list
+fast-AI服务.list
+fast-IoT设备.list
+fast-news.list
+fast-创业投资.list
+fast-地理信息与地图.list
+fast-开发文档.list
+fast-政务服务.list
+fast-社交.list
+fast-科研与自然.list
+fast-词典与翻译.list
+fast-通信与协作.list
+fast-银行与支付.list
+fast-云服务.list
+bulk-开发工具.list
+fast-设计.list
+fast-电商.list
+综合软件与云服务.list
+
+容器镜像优先匹配 geosite:category-container 和镜像清单内的补充规则。ECR 仓库 API、公共目录和专用 S3 镜像层桶，Google 的“区域-docker.pkg.dev”和“docker.区域.rep.pkg.dev”，GitHub 与 Docker Hub 的镜像端点，以及 GitLab 的镜像 CDN 均走此清单。
+Kubernetes 官方仓库 registry.k8s.io 由该组的 domain:registry.k8s.io 匹配，旧入口 k8s.gcr.io 由同组的 domain:gcr.io 匹配。两者和上游登记的 32 个 S3 镜像层主机均优先走 bulk-容器镜像.list。
+普通 R2、S3 和 OCI 对象存储走对象存储清单。pkg.dev 的 Maven、npm 等制品以及 Hugging Face 的模型仍走开发库。Docker Hub 的专用 R2 主机先于通用 R2 规则。仅凭共享主机中的 URL 路径或未知自定义域名无法区分流量。
+AWS、Oracle 和 Cloudflare 的品牌分组归 fast-云服务.list。镜像、对象存储、软件更新和视频分发先于云服务；Cloudflare 的实时通信、AI 和社交专用端点也先匹配具体业务。云服务先于 bulk-开发工具.list 的 geosite:category-dev、fast-电商.list 的 geosite:amazon 和待定的 geosite:microsoft。
+fast-设计.list 收录原设计与素材清单的九条规则。Adobe 共享域下已归社交、银行和开发工具的专用主机先匹配对应业务。词典清单中的 geosite:linguee 已包含 domain:deepl.com。
 保存前的 routing 清单共 10 份、213 条。原有业务规则优先，维基文件下载（64）优先于 Wikimedia（31），AWS（36）优先于亚马逊电商（35）。
 .list 逐行保存正向选择规则。开发服务、大陆企业及其他既定例外见下方附录；单独加载正向清单会包含这些例外，实际使用时须配合相应排除和匹配顺序。
 域名库版本为 Loyalsoldier 202612072204。与 202612062204 比对，本方案使用的 14 组成员一致。
 
 【芯片与卫星】
-保存文件　fast-芯片与卫星.list
+保存文件　fast-IoT设备.list
 [ ] 01  Nordic 芯片与 nRF Cloud　｜　domain:nordicsemi.com、domain:nordicsemi.no、domain:nrfcloud.com
 [ ] 02  Space-Track 卫星目录与轨道数据　｜　domain:space-track.org
 [ ] 03  Iridium 卫星通信及客户门户　｜　domain:iridium.com、domain:iridium.dynamics365portals.us　｜　共享的客户平台限定到 Iridium 租户。
 [ ] 04  Argos 卫星追踪与环境监测　｜　domain:argos-system.org、domain:argos-system.cls.fr、domain:environmental-monitoring.groupcls.com　｜　CLS 两个入口各自按业务子域匹配。
 
 【地图与地理信息】
-保存文件　fast-地图与地理信息.list
+保存文件　fast-地理信息与地图.list
 [ ] 05  Cesium 三维地理信息　｜　domain:cesium.com、domain:cesiumjs.org
 [ ] 91  Mapbox 国际站　｜　geosite:mapbox　｜　组内排除 domain:mapbox.cn，只保留国际站。
 
 【野生动物】
-保存文件　fast-野生动物.list
+保存文件　fast-科研与自然.list
 [ ] 06  eBird 与 Macaulay 野生动物影音档案　｜　domain:ebird.org、domain:ebird.ca、domain:macaulaylibrary.org
 [ ] 07  Birds of the World 鸟类物种档案　｜　domain:birdsoftheworld.org、domain:hbw.com
 [ ] 08  Avibase 鸟种分类　｜　domain:avibase.bsc-eoc.org、domain:avibase.ca
+
+保存文件　fast-电商.list
 [ ] 09  Avian ID 鸟类识别器材　｜　domain:avianid.co.uk
 
 【科研与学术出版】
-保存文件　fast-科研与学术出版.list
+保存文件　fast-科研与自然.list
 [ ] 10  ORCID 科研人员身份　｜　domain:orcid.org
 [ ] 11  ScienceDirect 期刊与图书　｜　geosite:sciencedirect
 [ ] 12  BioOne 学术出版　｜　domain:bioone.org、domain:bioonepublishing.org　｜　BioOne 仅部分收录在跨机构学术合集，分别取出版业务域名。
 
 【签证、移民与出入境】
-保存文件　fast-签证、移民、出入境与综合政务门户.list
+保存文件　fast-政务服务.list
 [ ] 13  美国签证指引与预约　｜　domain:ustraveldocs.com、domain:usvisascheduling.com　｜　库内 visa 分组属于 Visa 支付。
 [ ] 14  肯尼亚电子旅行授权与移民局　｜　domain:etakenya.go.ke、domain:immigration.go.ke　｜　移民局主机也使用后缀匹配。
 [ ] 15  阿根廷 RaDEX 居留申请与移民服务入口　｜　domain:migraciones.gob.ar、domain:www.argentina.gob.ar　｜　综合门户内的移民页面位于 www.argentina.gob.ar/migraciones，取承载页面的 www 后缀。
@@ -43,11 +74,11 @@
 [ ] 20  美国国务院及驻外使领馆　｜　domain:state.gov、domain:usembassy.gov　｜　使领馆域名出现在跨业务合集，单列国务院和使领馆后缀。
 
 【综合政务门户】
-保存文件　fast-签证、移民、出入境与综合政务门户.list
+保存文件　fast-政务服务.list
 [ ] 21  英国政府及其下属 gov.uk 站点　｜　domain:gov.uk　｜　在两个核验版本中均无英国政务专组，使用整个 gov.uk 后缀。
 
 【设计、字体与素材】
-保存文件　设计、字体与素材.list
+保存文件　fast-设计.list
 [ ] 24  Awwwards 网页设计作品　｜　domain:awwwards.com
 [ ] 72  Figma 界面设计与协作　｜　geosite:figma　｜　排除 domain:developers.figma.com。
 [ ] 73  Sketch 界面设计与协作　｜　domain:sketch.com、domain:sketchapp.com、domain:sketch.cloud　｜　排除 domain:developer.sketch.com。
@@ -56,7 +87,7 @@
 [ ] 80  Pixabay 图片与音视频素材　｜　domain:pixabay.com、domain:pixabay.de
 
 【视频与媒体资源】
-保存文件　bulk-视频网站及视频分发.list
+保存文件　bulk-视频与媒体分发.list
 [ ] 64  维基媒体文件下载　｜　full:upload.wikimedia.org　｜　精确匹配 upload.wikimedia.org，先于 31；视频、图片和音频等共用这个主机。
 
 【银行、支付与代收】
@@ -64,24 +95,30 @@
 [ ] 70  Provincia NET 缴费与代收　｜　domain:provincianet.com.ar
 
 【商业、新闻与百科】
-保存文件　fast-商业、新闻与百科.list
+保存文件　fast-创业投资.list
 [ ] 25  Y Combinator 创业加速器　｜　geosite:ycombinator
+
+保存文件　fast-news.list
 [ ] 27  纽约时报　｜　geosite:nytimes
 [ ] 28  华尔街日报　｜　geosite:wsj
 [ ] 29  彭博　｜　geosite:bloomberg
 [ ] 30  经济学人　｜　geosite:economist
 [ ] 31  Wikimedia 百科、姊妹项目与共享资源浏览　｜　geosite:wikimedia　｜　包含 commons.wikimedia.org 的素材检索及详情页。下载主机归 64；沿用开发服务例外。
+
+保存文件　fast-电商.list
 [ ] 35  亚马逊电商　｜　geosite:amazon　｜　AWS 云服务归 36。
 
 【通用门户、云与 API】
-保存文件　通用门户、云与API.list
+保存文件　综合软件与云服务.list
 [ ] 33  微软产品、登录与办公服务　｜　geosite:microsoft　｜　产品介绍页已包含在组内，沿用原有排除范围。
-[ ] 36  AWS 云服务与控制台　｜　geosite:aws　｜　沿用云服务范围，扣除既有开发部署、ECR、大陆企业及 routing 重叠项。
-[ ] 37  Cloudflare 网络、DNS 与安全服务　｜　geosite:cloudflare　｜　沿用开发部署、大陆企业及 routing 重叠等既有排除范围。
+
+保存文件　fast-云服务.list
+[ ] 36  AWS 云服务　｜　geosite:aws　｜　整组归 fast，优先命中的对象存储、容器镜像和已列出的具体业务走各自清单。
+[ ] 37  Cloudflare 网络、DNS 与安全服务　｜　geosite:cloudflare　｜　R2、Stream、实时通信和其他已列出的具体业务优先。
 
 
 附录　941 条正向规则的有效范围及组内排除
-每条正向规则在扣除本行全部例外后生效。附录按分组列出整体移出的域名或正则。
+本附录记录最初保存时的范围及排除项。第 36、37 项的当前分流见上方匹配顺序。对象存储和容器镜像规则分别见 bulk-对象存储.list、bulk-容器镜像.list。
 
 【芯片与卫星】
 
@@ -1530,3 +1567,13 @@ Geosite 202612062204 SHA-256 74b9bfa22098c8a248e20870cf7f2a720d30e6fb778a93a9dfe
 https://github.com/Loyalsoldier/v2ray-rules-dat
 https://www.argentina.gob.ar/migraciones
 https://wikitech.wikimedia.org/wiki/Media_storage
+
+容器镜像端点核对来源
+https://github.com/v2fly/domain-list-community/blob/master/data/category-container
+https://docs.aws.amazon.com/general/latest/gr/ecr.html
+https://docs.aws.amazon.com/AmazonECR/latest/userguide/vpc-endpoints.html
+https://github.com/GoogleCloudPlatform/docker-credential-gcr/blob/master/config/const.go
+https://docs.github.com/en/packages/working-with-a-github-packages-registry/working-with-the-container-registry
+https://docs.docker.com/desktop/enterprise/allow-list/
+https://docs.gitlab.com/user/gitlab_com/#container-registry
+https://github.com/kubernetes/registry.k8s.io/blob/main/cmd/archeio/internal/app/buckets.go
