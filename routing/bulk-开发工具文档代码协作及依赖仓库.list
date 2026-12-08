@@ -1,6 +1,5 @@
 geosite:atlassian
 geosite:category-dev
-geosite:mdn
 geosite:opensourceinsights
 geosite:sourceforge
 geosite:w3schools
@@ -16,7 +15,6 @@ domain:circleci.com
 domain:cmake.org
 domain:cocoapods.org
 domain:cppreference.com
-domain:cursor-cdn.com
 domain:dev.azure.com
 domain:developer.chrome.com
 domain:developers.google.com
