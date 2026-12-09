@@ -1,0 +1,4 @@
+# 云平台整组在专项服务和中国区规则之后匹配
+geosite:cloudflare
+geosite:microsoft
+geosite:amazon

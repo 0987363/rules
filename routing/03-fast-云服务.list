@@ -8,9 +8,6 @@ full:app.eu.terraform.io
 full:app.terraform.io
 geosite:aws
 geosite:oracle
-geosite:cloudflare
-geosite:microsoft
-geosite:amazon
 
 # AWS 欧洲主权云网站与政府云、主权云控制台登录入口
 domain:aws.eu
