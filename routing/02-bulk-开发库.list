@@ -1,6 +1,13 @@
+# 应用分发、模型仓库及模型镜像
 geosite:google-play
 geosite:huggingface
 domain:civitai.com
+
+# Google Artifact Registry 的全部包格式与区域入口，包括 Docker 镜像
+domain:pkg.dev
+domain:maven.google.com
+
+# 语言生态、软件包与构建制品
 domain:adoptium.net
 domain:cocoapods.org
 domain:gopkg.in
@@ -9,19 +16,13 @@ domain:jitpack.io
 domain:jsr.io
 domain:maven.org
 domain:open-vsx.org
-domain:pkg.dev
 domain:sonatype.org
 domain:central.sonatype.com
-domain:maven.google.com
+
+# 这些制品端点需早于云服务分组，同平台的控制台仍走 fast
 domain:sentry-cdn.com
-full:apt.grafana.com
-full:dl.grafana.com
-full:packages.grafana.com
-full:rpm.grafana.com
-full:downloads.mongodb.com
-full:downloads.mongodb.org
-full:fastdl.mongodb.org
-full:repo.mongodb.com
-full:repo.mongodb.org
-full:download.redis.io
-full:packages.redis.io
+regexp:(^|\.)(apt|dl|packages|rpm)\.grafana\.com$
+regexp:(^|\.)(downloads|repo)\.mongodb\.(com|org)$
+domain:fastdl.mongodb.org
+domain:download.redis.io
+domain:packages.redis.io

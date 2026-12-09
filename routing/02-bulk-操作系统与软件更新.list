@@ -1,8 +1,19 @@
+# Apple 与 Windows 更新
 geosite:apple-update
 geosite:win-update
-domain:amazonlinux.com
-domain:chromeos.google
 domain:delivery.mp.microsoft.com
+domain:update.microsoft.com
+domain:windowsupdate.microsoft.com
+domain:software-static.download.prss.microsoft.com
+domain:software.download.prss.microsoft.com
+
+# ChromeOS 与 Google 软件下载
+domain:chromeos.google
+domain:dl.google.com
+domain:edgedl.me.gvt1.com
+
+# 操作系统、发行版与软件镜像
+domain:amazonlinux.com
 domain:kali.download
 domain:mobian.org
 domain:pop-os.org
@@ -10,13 +21,7 @@ domain:proxmox.com
 domain:raspberrypi.com
 domain:suse.com
 domain:ubports.com
-domain:update.microsoft.com
 domain:voidlinux.org
-domain:windowsupdate.microsoft.com
-domain:dl.google.com
-domain:edgedl.me.gvt1.com
 domain:elrepo.reloumirrors.net
 domain:lfs.gnlug.org
-domain:software-static.download.prss.microsoft.com
-domain:software.download.prss.microsoft.com
 domain:yum.oracle.com

@@ -1,0 +1,3 @@
+# 阿里云国际站的控制台与账号入口须排在 cn 前面
+domain:console.alibabacloud.com
+domain:account.alibabacloud.com

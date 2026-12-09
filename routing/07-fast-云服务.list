@@ -19,3 +19,19 @@ regexp:(^|\.)(console|signin)(-fips)?\.amazonaws-(us-gov\.com|eusc\.eu)$
 # Oracle 欧盟主权云和美英政府云控制台
 domain:cloud.oracle.eu
 regexp:^console\.[a-z0-9-]+-\d+\.oraclegovcloud\.(com|uk)$
+
+# Google Cloud 管理控制台、辖区控制台与 Google 账号登录
+domain:console.cloud.google.com
+regexp:^console\.(eu|sa|us)\.cloud\.google\.com$
+domain:accounts.google.com
+
+# Azure 美国政府云控制台与登录，公共云入口已由微软分组覆盖
+domain:portal.azure.us
+domain:login.microsoftonline.us
+
+# 镜像平台的管理控制台。IBM 的子域还承载独立服务
+full:cloud.ibm.com
+domain:cloud.digitalocean.com
+domain:cloud.elastic.co
+domain:console.redhat.com
+domain:sso.redhat.com

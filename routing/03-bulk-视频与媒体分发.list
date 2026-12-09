@@ -1,5 +1,8 @@
+# 视频平台与流媒体分发
 geosite:youtube
 geosite:primevideo
 domain:cloudflarestream.com
 domain:videodelivery.net
+
+# 维基媒体文件主机优先于新闻清单中的 Wikimedia 分组
 full:upload.wikimedia.org

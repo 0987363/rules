@@ -1,8 +1,12 @@
+# 开发平台，GitHub 与微软开发服务位于 fast 专项和 cn 之后
 geosite:atlassian
 geosite:github
 geosite:microsoft-dev
 geosite:opensourceinsights
 geosite:sourceforge
+geosite:vercel
+
+# 构建工具、语言工具链与项目官网
 domain:astral.sh
 domain:bazel.build
 domain:chromium.org
@@ -20,4 +24,3 @@ domain:osv.dev
 domain:postman-echo.com
 domain:pydantic.dev
 domain:zed.dev
-geosite:vercel
