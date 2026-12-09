@@ -2,6 +2,10 @@
 domain:r2.cloudflarestorage.com
 domain:r2.dev
 
+# DigitalOcean Spaces 与 IBM Cloud Object Storage 的专用存储域名
+domain:digitaloceanspaces.com
+domain:cloud-object-storage.appdomain.cloud
+
 # Azure Blob、分层命名空间与静态网站。中国区端点由 cn 承接
 regexp:(^|\.)(blob|dfs|web)\.core\.windows\.net$
 regexp:(^|\.)(blob|dfs|web)\.storage\.azure\.net$
@@ -12,9 +16,18 @@ domain:storage.googleapis.com
 domain:storage.mtls.googleapis.com
 domain:storage-download.googleapis.com
 domain:storage-upload.googleapis.com
+domain:content-storage.googleapis.com
+domain:commondatastorage.googleapis.com
+domain:firebasestorage.googleapis.com
 domain:storage.cloud.google.com
 domain:storage.mtls.cloud.google.com
 regexp:^[a-z0-9]+-apidata\.googleusercontent\.com$
+
+# Google Drive 文件下载、数据导出与 Takeout 归档下载
+domain:drive.usercontent.google.com
+domain:drive-data-export.usercontent.google.com
+domain:drive-data-export-eu.usercontent.google.com
+domain:takeout-download.usercontent.google.com
 
 # Google 单区域、多区域和双区域端点，含 Private Service Connect 区域入口
 regexp:(^|\.)(us|eu|asia|nam[0-9]+|eur[0-9]+|asia[0-9]+|[a-z]+-[a-z]+[0-9]+)-storage\.googleapis\.com$

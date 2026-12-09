@@ -7,6 +7,22 @@ domain:civitai.com
 domain:pkg.dev
 domain:maven.google.com
 
+# Google Cloud 软件包、Firebase 应用分发、Go 模块代理与 Dart 包仓库
+domain:packages.cloud.google.com
+domain:firebaseappdistribution.googleapis.com
+domain:proxy.golang.org
+domain:pub.dev
+
+# Google 开发工具和源码站先于 Google 整组匹配
+geosite:opensourceinsights
+domain:bazel.build
+domain:chromium.org
+domain:googlesource.com
+
+# Google 机器学习课程数据集和 TensorFlow 下载
+domain:download.mlcc.google.com
+domain:download.tensorflow.google.com
+
 # 语言生态、软件包与构建制品
 domain:adoptium.net
 domain:cocoapods.org

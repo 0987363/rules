@@ -6,21 +6,18 @@ domain:youtrack.cloud
 domain:bugsnag.com
 full:app.eu.terraform.io
 full:app.terraform.io
+
+# AWS 商业区、欧洲主权云及美国政府云，镜像和对象存储由 01 级先匹配
 geosite:aws
-geosite:oracle
-
-# AWS 欧洲主权云网站与政府云、主权云控制台登录入口
 domain:aws.eu
-regexp:(^|\.)(console|signin)(-fips)?\.amazonaws-(us-gov\.com|eusc\.eu)$
+domain:amazonaws-us-gov.com
+domain:amazonaws-eusc.eu
 
-# Oracle 欧盟主权云和美英政府云控制台
+# Oracle 商业区、欧盟主权云控制台及美英政府云控制台
+# 政府云父域还承载软件下载等服务，只匹配控制台
+geosite:oracle
 domain:cloud.oracle.eu
 regexp:^console\.[a-z0-9-]+-\d+\.oraclegovcloud\.(com|uk)$
-
-# Google Cloud 管理控制台、辖区控制台与 Google 账号登录
-domain:console.cloud.google.com
-regexp:^console\.(eu|sa|us)\.cloud\.google\.com$
-domain:accounts.google.com
 
 # Azure 美国政府云控制台与登录，公共云入口已由微软分组覆盖
 domain:portal.azure.us

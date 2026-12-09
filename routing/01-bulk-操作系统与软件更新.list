@@ -10,7 +10,10 @@ domain:software.download.prss.microsoft.com
 # ChromeOS 与 Google 软件下载
 domain:chromeos.google
 domain:dl.google.com
-domain:edgedl.me.gvt1.com
+domain:dl.l.google.com
+domain:dl-ssl.google.com
+domain:gvt1.com
+domain:gvt1-cn.com
 
 # 操作系统、发行版与软件镜像
 domain:amazonlinux.com

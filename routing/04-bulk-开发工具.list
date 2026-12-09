@@ -1,21 +1,17 @@
-# GitHub 与微软开发服务在 fast 专项和云平台中国区规则之后匹配
+# GitHub 与微软开发服务在 fast 专项和中国区规则之后匹配
 geosite:atlassian
 geosite:github
 geosite:microsoft-dev
-geosite:opensourceinsights
 geosite:sourceforge
 geosite:vercel
 
 # 构建工具、语言工具链与项目官网
 domain:astral.sh
-domain:bazel.build
-domain:chromium.org
 domain:circleci.com
 domain:cmake.org
 domain:dev.azure.com
 domain:ansible.com
 domain:eclipse.org
-domain:googlesource.com
 domain:gradle.org
 domain:helm.sh
 domain:llvm.org
