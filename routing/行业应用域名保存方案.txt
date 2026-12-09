@@ -1,9 +1,9 @@
 行业应用域名保存方案 · 2026-12-08
-原方案保存 11 类、39 项、59 条主规则，初次分布在 10 份 .list 文件。整理后，这 59 条规则分布在下列 12 份清单。签证、移民与出入境和综合政务门户共用一份。
+原方案保存 11 类、39 项、59 条主规则，初次分布在 10 份 .list 文件。整理后，这 59 条规则分布在下列 11 份业务清单。签证、移民与出入境和综合政务门户共用一份。
 14 个 Geosite 分组、44 条域名后缀和 1 条精确主机。domain: 匹配本域及其所有子域，full: 仅匹配指定主机。
 所有文件名均相对于本方案所在的 routing 目录。首次保存时，视频和银行类别追加到原有文件；当时设计类、通用门户类的新文件均无前缀。
 匹配顺序与排除
-当前 22 份清单独立加载，首次命中生效。下面每行一个文件，按从上到下的顺序配置。
+当前 23 份清单独立加载，首次命中生效。下面每行一个文件，按从上到下的顺序配置。
 bulk-容器镜像.list
 bulk-对象存储.list
 bulk-开发库.list
@@ -21,18 +21,26 @@ fast-科研与自然.list
 fast-词典与翻译.list
 fast-通信与协作.list
 fast-银行与支付.list
-fast-云服务.list
+cn.list
 bulk-开发工具.list
+fast-云服务.list
+bulk-通用开发.list
 fast-设计.list
 fast-电商.list
-综合软件与云服务.list
 
-容器镜像优先匹配 geosite:category-container 和镜像清单内的补充规则。ECR 仓库 API、公共目录和专用 S3 镜像层桶，Google 的“区域-docker.pkg.dev”和“docker.区域.rep.pkg.dev”，GitHub 与 Docker Hub 的镜像端点，以及 GitLab 的镜像 CDN 均走此清单。
+容器镜像优先匹配 geosite:category-container 和镜像清单内的补充规则。ECR 仓库 API、欧洲主权云双栈拉取端点、公共目录和专用 S3 镜像层桶，Google Artifact Registry 已列区域的 Docker 主机，GitHub 与 Docker Hub 的镜像端点，以及 GitLab 的镜像 CDN 均走此清单。
 Kubernetes 官方仓库 registry.k8s.io 由该组的 domain:registry.k8s.io 匹配，旧入口 k8s.gcr.io 由同组的 domain:gcr.io 匹配。两者和上游登记的 32 个 S3 镜像层主机均优先走 bulk-容器镜像.list。
-普通 R2、S3 和 OCI 对象存储走对象存储清单。pkg.dev 的 Maven、npm 等制品以及 Hugging Face 的模型仍走开发库。Docker Hub 的专用 R2 主机先于通用 R2 规则。仅凭共享主机中的 URL 路径或未知自定义域名无法区分流量。
-AWS、Oracle 和 Cloudflare 的品牌分组归 fast-云服务.list。镜像、对象存储、软件更新和视频分发先于云服务；Cloudflare 的实时通信、AI 和社交专用端点也先匹配具体业务。云服务先于 bulk-开发工具.list 的 geosite:category-dev、fast-电商.list 的 geosite:amazon 和待定的 geosite:microsoft。
+普通 R2、S3、OCI、Google Cloud Storage，以及阿里云香港和海外 OSS 端点走对象存储清单。S3 FIPS 私网端点和 S3 Express 区域控制端点也归此清单。Google Cloud Storage 区域及位置端点按业务后缀匹配，同时覆盖端点本身和桶子域。pkg.dev 的 Maven、npm 等制品以及 Hugging Face 的模型仍走开发库。Docker Hub 的专用 R2 主机先于通用 R2 规则。仅凭共享主机中的 URL 路径或未知自定义域名无法区分流量。
+GitHub Copilot 使用 fast-AI服务.list 的 geosite:github-copilot；其 Blob 附件由前置对象存储清单承接。GitHub 企业版的 containers.<租户>.ghe.com 需按真实租户登记精确主机，尚无租户记录时随 GitHub 分组走 bulk 开发工具。
+复核业务端点时先查固定版 Geosite，再核对服务商公布的端点。geosite:category-container 已覆盖标准商业区域的 ECR 私有镜像拉取；ECR API、FIPS 和其他分区另查业务规则。domain:s3.amazonaws.com 覆盖其下的桶域名，区域端点如 s3.us-west-2.amazonaws.com 需要单独匹配。新增规则前可查阅下列服务商资料。
+AWS 服务端点（ECR、S3）　https://docs.aws.amazon.com/general/latest/gr/ecr.html　https://docs.aws.amazon.com/general/latest/gr/s3.html
+S3 Express 区域与可用区端点　https://docs.aws.amazon.com/AmazonS3/latest/userguide/s3-express-Regions-and-Zones.html
+Google 仓库、存储区域　https://github.com/GoogleCloudPlatform/docker-credential-gcr/blob/master/config/const.go　https://cloud.google.com/storage/docs/locations
+Oracle 区域及专用端点　https://docs.oracle.com/en-us/iaas/Content/General/Concepts/regions.htm　https://docs.oracle.com/en-us/iaas/Content/Object/Concepts/dedicatedendpoints.htm
+cn.list 在上述专用业务之后、云服务之前加载，收录 geosite:cn 及 Microsoft、Amazon、AWS、Cloudflare 的 @cn 分组。cn 的出口由客户端指定。阿里云中国大陆区域的公网、内网和双栈 OSS 端点、可能接入大陆的全球加速入口及 npmmirror.com 由通用 cn 规则承接。香港及海外 OSS 按区域列业务后缀；双栈只列已公布的香港和法兰克福，海外专用加速入口也走 bulk。阿里云区域表见 https://www.alibabacloud.com/help/en/oss/user-guide/regions-and-endpoints 。
+AWS、Oracle、Cloudflare、Microsoft 和 Amazon 品牌分组归 fast-云服务.list。镜像、对象存储、软件更新、视频分发、支付等前置清单优先。bulk-开发工具.list 的 geosite:github、geosite:microsoft-dev 和 domain:dev.azure.com 先于云服务，保留已有的开发工具分流。bulk-通用开发.list 的 geosite:category-dev 在云服务之后兜底，使 MongoDB 等已列明的云服务仍走 fast。
 fast-设计.list 收录原设计与素材清单的九条规则。Adobe 共享域下已归社交、银行和开发工具的专用主机先匹配对应业务。词典清单中的 geosite:linguee 已包含 domain:deepl.com。
-保存前的 routing 清单共 10 份、213 条。原有业务规则优先，维基文件下载（64）优先于 Wikimedia（31），AWS（36）优先于亚马逊电商（35）。
+保存前的 routing 清单共 10 份、213 条。维基文件下载（64）优先于 Wikimedia（31）。AWS（36）与 Amazon（35）现共用云服务清单。
 .list 逐行保存正向选择规则。开发服务、大陆企业及其他既定例外见下方附录；单独加载正向清单会包含这些例外，实际使用时须配合相应排除和匹配顺序。
 域名库版本为 Loyalsoldier 202612072204。与 202612062204 比对，本方案使用的 14 组成员一致。
 
@@ -105,20 +113,16 @@ fast-设计.list 收录原设计与素材清单的九条规则。Adobe 共享域
 [ ] 30  经济学人　｜　geosite:economist
 [ ] 31  Wikimedia 百科、姊妹项目与共享资源浏览　｜　geosite:wikimedia　｜　包含 commons.wikimedia.org 的素材检索及详情页。下载主机归 64；沿用开发服务例外。
 
-保存文件　fast-电商.list
-[ ] 35  亚马逊电商　｜　geosite:amazon　｜　AWS 云服务归 36。
-
 【通用门户、云与 API】
-保存文件　综合软件与云服务.list
-[ ] 33  微软产品、登录与办公服务　｜　geosite:microsoft　｜　产品介绍页已包含在组内，沿用原有排除范围。
-
 保存文件　fast-云服务.list
+[ ] 35  Amazon 品牌服务　｜　geosite:amazon　｜　支付、视频、cn 等前置规则优先。
+[ ] 33  Microsoft 品牌服务　｜　geosite:microsoft　｜　对象存储、容器镜像、软件更新、通信及 cn 等前置规则优先。
 [ ] 36  AWS 云服务　｜　geosite:aws　｜　整组归 fast，优先命中的对象存储、容器镜像和已列出的具体业务走各自清单。
 [ ] 37  Cloudflare 网络、DNS 与安全服务　｜　geosite:cloudflare　｜　R2、Stream、实时通信和其他已列出的具体业务优先。
 
 
 附录　941 条正向规则的有效范围及组内排除
-本附录记录最初保存时的范围及排除项。第 36、37 项的当前分流见上方匹配顺序。对象存储和容器镜像规则分别见 bulk-对象存储.list、bulk-容器镜像.list。
+本附录记录最初保存时的范围及排除项。第 33、35、36、37 项及大陆分组的当前分流见上方匹配顺序。对象存储和容器镜像规则分别见 bulk-对象存储.list、bulk-容器镜像.list。
 
 【芯片与卫星】
 

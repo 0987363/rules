@@ -1,5 +1,6 @@
 geosite:atlassian
-geosite:category-dev
+geosite:github
+geosite:microsoft-dev
 geosite:opensourceinsights
 geosite:sourceforge
 domain:astral.sh

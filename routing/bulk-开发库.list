@@ -8,7 +8,6 @@ domain:grpc.io
 domain:jitpack.io
 domain:jsr.io
 domain:maven.org
-domain:npmmirror.com
 domain:open-vsx.org
 domain:pkg.dev
 domain:sonatype.org

@@ -9,3 +9,5 @@ full:app.terraform.io
 geosite:aws
 geosite:oracle
 geosite:cloudflare
+geosite:microsoft
+geosite:amazon
