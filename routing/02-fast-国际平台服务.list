@@ -1,3 +1,7 @@
+# Google 全域代理
+geosite:google
+
+# 国际云控制台
 # 阿里云国际站的控制台与账号入口先于 geosite:cn 匹配
 domain:console.alibabacloud.com
 domain:account.alibabacloud.com

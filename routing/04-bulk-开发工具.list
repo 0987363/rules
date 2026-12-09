@@ -20,3 +20,7 @@ domain:osv.dev
 domain:postman-echo.com
 domain:pydantic.dev
 domain:zed.dev
+
+# Apple 开发服务
+# 与 Adobe 共用部分域名，需在 05 级设计清单前匹配
+geosite:apple-dev

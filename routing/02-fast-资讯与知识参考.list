@@ -1,0 +1,50 @@
+# 新闻资讯
+geosite:nytimes
+geosite:wsj
+geosite:bloomberg
+geosite:economist
+geosite:wikimedia
+geosite:ycombinator
+
+# 科研与自然
+domain:researchgate.com
+domain:researchgate.net
+domain:rgstatic.net
+domain:orcid.org
+geosite:sciencedirect
+domain:bioone.org
+domain:bioonepublishing.org
+domain:ebird.org
+domain:ebird.ca
+domain:macaulaylibrary.org
+domain:birdsoftheworld.org
+domain:hbw.com
+domain:avibase.bsc-eoc.org
+domain:avibase.ca
+
+# 开发文档
+geosite:w3schools
+domain:bun.com
+domain:bun.sh
+domain:caniuse.com
+domain:chromeos.dev
+domain:cppreference.com
+domain:developer.chrome.com
+domain:fuchsia.dev
+domain:gerritcodereview.com
+domain:git-lfs.com
+domain:labix.org
+domain:mvnrepository.com
+domain:pnpm.io
+domain:react.dev
+domain:swiftpackageindex.com
+domain:tauri.app
+domain:typescriptlang.org
+domain:vuejs.org
+domain:w3.org
+domain:web.dev
+domain:whatwg.org
+geosite:mdn
+
+# 词典与翻译
+geosite:linguee

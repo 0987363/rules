@@ -1,3 +1,24 @@
+# 社交
+geosite:bluesky
+geosite:dribbble
+geosite:facebook
+geosite:habr
+geosite:instagram
+geosite:linkedin
+geosite:pinterest
+geosite:quora
+geosite:reddit
+geosite:snap
+geosite:stackexchange
+geosite:threads
+geosite:tumblr
+geosite:twitter
+domain:4d4y.com
+domain:mastodon.online
+domain:mastodon.social
+domain:v2ex.com
+
+# 通信与协作
 geosite:discord
 geosite:matrix
 geosite:messenger
