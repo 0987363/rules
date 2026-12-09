@@ -1,0 +1,21 @@
+geosite:grafanalabs
+geosite:mongodb
+geosite:redis
+geosite:sentry
+domain:youtrack.cloud
+domain:bugsnag.com
+full:app.eu.terraform.io
+full:app.terraform.io
+geosite:aws
+geosite:oracle
+geosite:cloudflare
+geosite:microsoft
+geosite:amazon
+
+# AWS 欧洲主权云网站与政府云、主权云控制台登录入口
+domain:aws.eu
+regexp:(^|\.)(console|signin)(-fips)?\.amazonaws-(us-gov\.com|eusc\.eu)$
+
+# Oracle 欧盟主权云和美英政府云控制台
+domain:cloud.oracle.eu
+regexp:^console\.[a-z0-9-]+-\d+\.oraclegovcloud\.(com|uk)$
