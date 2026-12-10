@@ -1,4 +1,2 @@
-# 云平台整组在专项服务和中国区规则之后匹配
-geosite:cloudflare
+# Microsoft 整组覆盖 GitHub 和微软开发规则，须在开发工具规则之后匹配
 geosite:microsoft
-geosite:amazon

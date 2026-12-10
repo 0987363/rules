@@ -29,3 +29,7 @@ domain:cloud.digitalocean.com
 domain:cloud.elastic.co
 domain:console.redhat.com
 domain:sso.redhat.com
+
+# Cloudflare 与 Amazon 整组位于专项云服务之后匹配
+geosite:cloudflare
+geosite:amazon
