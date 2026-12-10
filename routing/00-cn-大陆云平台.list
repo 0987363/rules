@@ -1,2 +1,3 @@
 # 大陆 AWS 平台整体直连，不按控制台、镜像和对象存储拆分
 geosite:aws@cn
+geosite:apple-cn
