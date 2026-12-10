@@ -1,0 +1,7 @@
+# 地理信息与地图
+domain:cesium.com
+domain:cesiumjs.org
+geosite:mapbox
+
+# Google 全域代理
+geosite:google

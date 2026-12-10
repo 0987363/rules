@@ -1,3 +1,20 @@
+# 政务服务
+domain:ustraveldocs.com
+domain:usvisascheduling.com
+domain:etakenya.go.ke
+domain:immigration.go.ke
+domain:migraciones.gob.ar
+domain:www.argentina.gob.ar
+domain:vfsglobal.com
+domain:indonesiavoa.vfsevisa.id
+domain:dnm.gov.ar
+domain:homelandsecurity.gov.tt
+domain:travel.gov.tt
+domain:state.gov
+domain:usembassy.gov
+domain:gov.uk
+
+# 银行与支付
 geosite:boc@!cn
 geosite:category-bank-jp
 geosite:hsbc
