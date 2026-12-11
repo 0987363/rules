@@ -1,0 +1,68 @@
+# 中国大陆对象存储及 AWS 中国区镜像仓库，须先于大陆云平台和通用 cn 清单加载。
+
+# AWS 中国区 ECR 区域 API、账户仓库和双栈端点
+regexp:(^|\.)ecr\.cn-north(west)?-1\.(amazonaws|api\.amazonwebservices)\.com\.cn$
+regexp:(^|\.)dkr-ecr\.cn-north(west)?-1\.on\.amazonwebservices\.com\.cn$
+
+# AWS 中国区 S3 桶、双栈、接入点及区域专用端点
+regexp:(^|\.)(s3(-accesspoint|-control)?(\.dualstack)?|s3-object-lambda|s3-website|s3tables)\.cn-north(west)?-1\.amazonaws\.com\.cn$
+regexp:(^|\.)s3(files|vectors)?\.cn-north(west)?-1\.api\.amazonwebservices\.com\.cn$
+
+# Azure 中国区 Blob 和 Data Lake Storage
+domain:blob.core.chinacloudapi.cn
+domain:dfs.core.chinacloudapi.cn
+
+# 阿里云 OSS 大陆地域公网、内网、双栈及大陆通用端点
+regexp:(^|\.)oss-cn-(beijing|chengdu|guangzhou|hangzhou|heyuan|huhehaote|qingdao|shanghai|shenzhen|wulanchabu|zhangjiakou|zhongwei)(-internal)?\.aliyuncs\.com$
+regexp:(^|\.)cn-(beijing|chengdu|guangzhou|hangzhou|heyuan|huhehaote|qingdao|shanghai|shenzhen|wulanchabu|zhangjiakou)\.oss\.aliyuncs\.com$
+domain:oss-rg-china-mainland.aliyuncs.com
+
+# 腾讯云 COS 大陆公有云和金融云
+regexp:(^|\.)cos\.ap-(beijing(-1|-fsi)?|nanjing|shanghai(-fsi)?|guangzhou|chengdu|chongqing|shenzhen-fsi)\.myqcloud\.com$
+
+# 华为云 OBS 大陆区域端点，含双栈和专线入口
+regexp:(^|\.)obs(-private)?\.(dualstack\.)?cn-(north|east|south|southwest|northwest|central)-[0-9]+\.myhuaweicloud\.com$
+
+# 百度智能云 BOS 大陆地域和金融专区
+regexp:(^|\.)(bj|bd|su|gz|cd|yq|fwh|fsh)\.bcebos\.com$
+
+# 火山引擎 TOS 大陆原生及 S3 兼容端点
+regexp:(^|\.)tos(-s3)?-cn-(beijing|guangzhou|shanghai)\.i?volces\.(com|cn)$
+
+# 京东云 OSS 大陆区域内的公网、内网和 IPv6 桶端点
+domain:cn-north-1.jdcloud-oss.com
+domain:cn-east-1.jdcloud-oss.com
+domain:cn-east-2.jdcloud-oss.com
+domain:cn-south-1.jdcloud-oss.com
+
+# 金山云 KS3 大陆地域及金融专区
+regexp:(^|\.)ks3-(cn-(beijing|shanghai|guangzhou|qinghai|qingyang|ningxia)|jr-(beijing|shanghai))(-internal)?\.ksyuncs\.com$
+
+# 青云对象存储大陆区域公共桶端点
+domain:pek3a.qsstor.com
+domain:pek3b.qsstor.com
+domain:sh1a.qsstor.com
+domain:gd2.qsstor.com
+
+# 优刻得 US3 大陆地域
+regexp:(^|\.)(cn-(bj|wlcb|sh2|gd)|internal-cn-(wlcb|sh2-01|gd-02))\.ufileos\.com$
+domain:ufile.cn-north-02.ucloud.cn
+
+# 七牛 Kodo 大陆上传入口
+regexp:^up-(z[0-2]|cn-east-2)\.qiniup\.com$
+
+# 七牛 Kodo 大陆 S3 兼容端点
+regexp:(^|\.)s3\.cn-(east-[12]|north-1|south-1)\.qiniucs\.com$
+
+# 又拍云存储智能选路与运营商上传入口
+regexp:^v[0-3]\.api\.upyun\.com$
+
+# 天翼云 OOS 大陆统一及地域端点
+regexp:(^|\.)oos-(cn2?|ahwh|gdsz|gslz|gzgy|hazz|hbwh|hz1|js|jssz|lnsy|nm1|sccd|sdqd|sh2|sh7|tj6|xjwlmq)\.ctyunapi\.cn$
+
+# 移动云 EOS 大陆地域
+regexp:(^|\.)eos-(wuxi|jinan|ningbo|shanghai|zhengzhou|hunan|zhuzhou|guangzhou|dongguan|huhehaote|chengdu|chongqing|guiyang|xian|tianjin|jilin|hubei|jiangxi|gansu|shanxi|liaoning|hebei|fujian|guangxi|anhui)-1\.cmecloud\.cn$
+regexp:(^|\.)eos-(beijing-[124]|yunnan(-2)?)\.cmecloud\.cn$
+
+# 联通云 OSS 大陆地域
+regexp:(^|\.)obs-(fjnd|fjnp|fjxm|gzgy2|helf|nmhhht2)(-internal)?\.cucloud\.cn$
