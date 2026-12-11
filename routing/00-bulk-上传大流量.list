@@ -1,16 +1,7 @@
 # 上传线路承载镜像层和对象存储的较大上行流量
 
 # 容器镜像仓库
-# 常用公共仓库；显式列出以排除不使用的政府云 ECR
-domain:azurecr.io
-domain:docker.io
-domain:ecr.aws
-domain:gcr.io
-domain:ghcr.io
-domain:mcr.microsoft.com
-domain:quay.io
-domain:registry.gitlab.com
-domain:registry.k8s.io
+geosite:category-container
 
 # 常用的独立镜像仓库
 domain:dhi.io
@@ -26,10 +17,10 @@ domain:docker.elastic.co
 domain:docker-auth.elastic.co
 domain:container-registry-ui.elastic.co
 
-# AWS 全球站 ECR 商业区域；不匹配 us-gov 与欧洲主权域名
-regexp:(^|\.)ecr(-fips|-public)?\.(af|ap|ca|eu|il|me|mx|sa|us)-(east|north|south|west|central|northeast|northwest|southeast|southwest)-\d+(\.vpce)?\.amazonaws\.com$
-regexp:(^|\.)ecr(-fips|-public)?\.(af|ap|ca|eu|il|me|mx|sa|us)-(east|north|south|west|central|northeast|northwest|southeast|southwest)-\d+\.api\.aws$
-regexp:(^|\.)dkr-ecr(-fips)?\.(af|ap|ca|eu|il|me|mx|sa|us)-(east|north|south|west|central|northeast|northwest|southeast|southwest)-\d+\.on\.aws$
+# AWS ECR 区域仓库、API 和 VPC 端点
+regexp:(^|\.)ecr(-fips|-public)?\.[^.]+-\d+(\.vpce)?\.amazonaws\.com$
+regexp:(^|\.)ecr(-fips|-public)?\.[^.]+-\d+\.api\.aws$
+regexp:(^|\.)dkr-ecr(-fips)?\.[^.]+-\d+\.on\.aws$
 
 # AWS 公共 ECR 服务
 domain:ecr-public.aws.com
