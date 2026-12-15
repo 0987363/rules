@@ -67,6 +67,8 @@ domain:update.microsoft.com
 domain:windowsupdate.microsoft.com
 domain:software-static.download.prss.microsoft.com
 domain:software.download.prss.microsoft.com
+domain:sfdataservice.microsoft.com
+domain:get.microsoft.com
 
 # ChromeOS 与 Google 软件下载
 domain:chromeos.google
@@ -89,3 +91,7 @@ domain:voidlinux.org
 domain:elrepo.reloumirrors.net
 domain:lfs.gnlug.org
 domain:yum.oracle.com
+
+# OpenAI
+domain:oaistatic.com
+full:releases.openai.com
