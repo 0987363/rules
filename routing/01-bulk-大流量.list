@@ -62,6 +62,7 @@ full:upload.wikimedia.org
 geosite:apple-update
 geosite:win-update
 domain:delivery.mp.microsoft.com
+domain:do.dsp.mp.microsoft.com
 domain:update.microsoft.com
 domain:windowsupdate.microsoft.com
 domain:software-static.download.prss.microsoft.com
