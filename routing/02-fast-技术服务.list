@@ -5,6 +5,7 @@ geosite:mapbox
 
 # Google 全域代理
 geosite:google
+domain:google.play
 
 # 物联网设备与卫星服务
 domain:nordicsemi.com
