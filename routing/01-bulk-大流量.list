@@ -73,6 +73,9 @@ domain:get.microsoft.com
 # OneDrive 客户端更新
 domain:oneclient.sfx.ms
 
+# Lark 客户端下载与更新
+domain:lf16-larkversion.larksuitecdn.com
+
 # ChromeOS 与 Google 软件下载
 domain:chromeos.google
 domain:dl.google.com
