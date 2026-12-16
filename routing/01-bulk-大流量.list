@@ -70,6 +70,9 @@ domain:software.download.prss.microsoft.com
 domain:sfdataservice.microsoft.com
 domain:get.microsoft.com
 
+# OneDrive 客户端更新
+domain:oneclient.sfx.ms
+
 # ChromeOS 与 Google 软件下载
 domain:chromeos.google
 domain:dl.google.com
