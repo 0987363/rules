@@ -36,6 +36,7 @@ regexp:^ocir\.[a-z0-9-]+-\d+\.oci\.oraclecloud\.com$
 # Cloudflare R2 的 API、镜像层及公共桶
 domain:r2.cloudflarestorage.com
 domain:r2.dev
+domain:oss-cn-hongkong.aliyuncs.com
 
 # DigitalOcean Spaces 与 IBM Cloud Object Storage 的专用存储域名
 domain:digitaloceanspaces.com
