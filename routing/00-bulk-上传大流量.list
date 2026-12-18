@@ -36,7 +36,6 @@ regexp:^ocir\.[a-z0-9-]+-\d+\.oci\.oraclecloud\.com$
 # Cloudflare R2 的 API、镜像层及公共桶
 domain:r2.cloudflarestorage.com
 domain:r2.dev
-domain:oss-cn-hongkong.aliyuncs.com
 
 # DigitalOcean Spaces 与 IBM Cloud Object Storage 的专用存储域名
 domain:digitaloceanspaces.com
@@ -69,9 +68,9 @@ domain:takeout-download.usercontent.google.com
 regexp:(^|\.)(us|eu|asia|nam[0-9]+|eur[0-9]+|asia[0-9]+|[a-z]+-[a-z]+[0-9]+)-storage\.googleapis\.com$
 regexp:(^|\.)storage\.[a-z0-9-]+(\.p)?\.rep\.googleapis\.com$
 
-# 阿里云 OSS 香港及海外区域的公网、内网、双栈与海外加速端点
+# 阿里云 OSS 香港及海外地域的公网端点，含公网接入点、双栈和海外加速
 domain:oss-accelerate-overseas.aliyuncs.com
-regexp:(^|\.)oss-(cn-hongkong|(ap|eu|me|na|sa|us)-[a-z]+-[0-9]+)(-internal)?\.aliyuncs\.com$
+regexp:(^|\.)oss-(cn-hongkong|(ap|eu|me|na|sa|us)-[a-z]+-[0-9]+)(\.oss-accesspoint)?\.aliyuncs\.com$
 regexp:(^|\.)(cn-hongkong|(ap|eu|me|na|sa|us)-[a-z]+-[0-9]+)\.oss\.aliyuncs\.com$
 
 # S3 全球、加速和跨区域接入点
