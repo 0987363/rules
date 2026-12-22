@@ -10,6 +10,7 @@ from tempfile import TemporaryDirectory
 import generate
 import loon
 import loon_logic
+import oxidns
 
 
 PROMPT = r"""把输入 JSON 数组的 rule 字段逐条转换为 Loon 格式。OxiDNS 由本地保留源规则原文。
@@ -154,13 +155,19 @@ def snapshot(tree):
             if mode not in (b"100644", b"100755"):
                 raise ValueError(f"源规则必须是普通文件 {path}")
             (Path(tmp) / path.name).write_bytes(git("cat-file", "blob", oid))
-        return generate.read_groups(Path(tmp)) if any(Path(tmp).iterdir()) else {}
+        return generate.read_groups(Path(tmp)) if any(Path(tmp).iterdir()) else generate.Groups()
 
 
 def stage(tree, files, targets):
     paths = git("ls-tree", "-rz", "--name-only", tree, "--", "loon/", "oxidns/")
     tracked = set(os.fsdecode(paths).split("\0"))
     staged = set(os.fsdecode(git("diff", "--cached", "--name-only", "-z", "--no-renames")).split("\0"))
+    # 旧版按访问线路生成的 DNS 文件和不再需要的补充清单，只清理带生成标记的文件。
+    for name in tracked:
+        if (name.startswith("oxidns/") and name not in files
+                and (name.endswith(".list") or Path(name).name in oxidns.OLD_CONFIGS)):
+            if git("cat-file", "blob", f"{tree}:{name}").startswith(generate.HEADER.encode()):
+                targets.add(name)
     changes = {}
     for name in sorted(targets):
         path = Path(name)
@@ -193,32 +200,39 @@ def stage(tree, files, targets):
 def main():
     tree = git("write-tree").strip().decode()
     head = subprocess.run(["git", "rev-parse", "--verify", "-q", "HEAD"], stdout=subprocess.PIPE)
-    old = snapshot(head.stdout.strip()) if head.returncode == 0 else {}
+    head = head.stdout.strip().decode()
+    old = snapshot(head) if head else generate.Groups()
     groups = snapshot(tree)
-    changed = {k for k in old.keys() | groups.keys() if old.get(k) != groups.get(k)}
+    changed = {k for k in old.access.keys() | groups.access.keys() if old.access.get(k) != groups.access.get(k)}
     catalog_changed = bool(git("diff", "--cached", "--name-only", "--", loon.CATALOG))
-    if not changed and not catalog_changed:
+    if not changed and groups.dns == old.dns and not catalog_changed:
         return
     additions = dict.fromkeys(
-        rule for key, rules in groups.items() if key in changed
-        for rule in rules if rule not in old.get(key, ())
+        rule for key, rules in groups.access.items() if key in changed
+        for rule in rules if rule not in old.access.get(key, ())
     )
     catalog = loon.load_catalog(git("cat-file", "blob", f"{tree}:{loon.CATALOG}"))
-    # 未变的组沿用上次展开的快照，避免上游域名库更新污染本次提交。
-    for level, route in groups.keys() - changed:
-        name = f"oxidns/{level}-{route}.list"
-        data = git("cat-file", "blob", f"{tree}:{name}").decode()
-        groups[level, route] = [line for line in data.splitlines() if line and not line.startswith("#")]
-    dat = os.environ.get("GEOSITE_DAT")
-    sites = generate.export_geosite(groups, Path(dat) if dat else None)
-    # render 会按暂存的快照重新计算所有分组，包括从 GeoSite 展开的历史正则。
     translations = translate(list(additions), catalog)
-    files = generate.render(groups, sites, translations, catalog=catalog)
-    generate.check_oxidns(files)
-    targets = {"oxidns/sequence.yaml", "loon/remote-rules.conf"}
-    if catalog_changed:
-        targets.update(f"loon/{level}-{route}.list" for level, route in groups)
-    targets.update(f"{folder}/{level}-{route}.list" for level, route in changed for folder in ("oxidns", "loon"))
+    dat_path = os.environ.get("GEOSITE_DAT")
+    with generate.geosite_dat(Path(dat_path) if dat_path else None) as dat:
+        sites = generate.export_geosite(groups, dat)
+        files = generate.render(groups, sites, translations, catalog=catalog)
+        generate.check_oxidns(files, dat)
+        if catalog_changed and head:
+            # 快照变化只刷新投影发生变化的 Loon 分组，不引入无关的域名库更新。
+            before = subprocess.run(["git", "show", f"{head}:{loon.CATALOG}"],
+                                    stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
+            if before.returncode:
+                changed.update(groups.access)
+            else:
+                previous = loon.load_catalog(before.stdout)
+                for key, source in groups.access.items():
+                    if any(loon.project(r[7:], previous) != loon.project(r[7:], catalog)
+                           for item in source for r in sites.get(item, (item,)) if r.startswith("regexp:")):
+                        changed.add(key)
+    targets = {path for path in files if path.startswith("oxidns/")}
+    targets.add("loon/remote-rules.conf")
+    targets.update(f"loon/{level}-{route}.list" for level, route in changed)
     stage(tree, files, targets)
 
 

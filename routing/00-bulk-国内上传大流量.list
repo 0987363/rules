@@ -1,4 +1,5 @@
-# 中国大陆对象存储及 AWS 中国区镜像仓库，须先于大陆云平台和通用 cn 清单加载。
+# dns: cn
+# 中国大陆对象存储及 AWS 中国区镜像仓库使用国内解析，访问仍走上传线路。
 
 # AWS 中国区 ECR 区域 API、账户仓库和双栈端点
 regexp:(^|\.)ecr\.cn-north(west)?-1\.(amazonaws|api\.amazonwebservices)\.com\.cn$

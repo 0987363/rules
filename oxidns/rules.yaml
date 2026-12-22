@@ -1,0 +1,86 @@
+# 由 scripts/generate.py 自动生成，请修改 routing/ 下的源文件。
+# 在主配置中 include 本文件，通过 jump rules_dns 调用。未命中时默认海外解析。
+plugins:
+  # 01 国内入口优先
+  - tag: rules_01_cn_site
+    type: geosite
+    args:
+      file: "/etc/oxidns/data/geosite.dat"
+      selectors:
+        - "amazon@cn"
+        - "apple-cn"
+        - "apple@cn"
+        - "aws@cn"
+        - "azure@cn"
+        - "feishu"
+        - "microsoft@cn"
+  - tag: rules_01_cn
+    type: domain_set
+    args:
+      sets: ["rules_01_cn_site"]
+      exps:
+        - "domain:larkoffice.com"
+        - "domain:qsstor.com"
+
+  # 02 海外解析例外
+  - tag: rules_02_global_site
+    type: geosite
+    args:
+      file: "/etc/oxidns/data/geosite.dat"
+      selectors:
+        - "bloomberg"
+        - "category-stun"
+        - "facebook"
+        - "google"
+        - "hsbc"
+        - "lark-global"
+        - "linkedin"
+        - "mapbox"
+        - "mastercard"
+        - "paypal"
+        - "standardchartered"
+        - "visa"
+        - "webex"
+        - "win-update"
+        - "zoom"
+  - tag: rules_02_global
+    type: domain_set
+    args:
+      sets: ["rules_02_global_site"]
+      exps:
+        - "domain:alipay.hk"
+        - "domain:oss-accelerate-overseas.aliyuncs.com"
+        - "domain:software.download.prss.microsoft.com"
+        - "regexp:(^|\\.)(cn-hongkong|(ap|eu|me|na|sa|us)-[a-z]+-[0-9]+)\\.oss\\.aliyuncs\\.com$"
+        - "regexp:(^|\\.)oss-(cn-hongkong|(ap|eu|me|na|sa|us)-[a-z]+-[0-9]+)(\\.oss-accesspoint)?\\.aliyuncs\\.com$"
+
+  # 03 国内通用
+  - tag: rules_03_cn
+    type: geosite
+    args:
+      file: "/etc/oxidns/data/geosite.dat"
+      selectors:
+        - "cn"
+
+  - tag: rules_cn
+    type: sequence
+    args:
+      - exec: "mark 10001"
+      - exec: "return"
+
+  - tag: rules_global
+    type: sequence
+    args:
+      - exec: "mark 10002"
+      - exec: "return"
+
+  - tag: rules_dns
+    type: sequence
+    args:
+      - matches: "qname $rules_01_cn"
+        exec: "goto rules_cn"
+      - matches: "qname $rules_02_global"
+        exec: "goto rules_global"
+      - matches: "qname $rules_03_cn"
+        exec: "goto rules_cn"
+      - exec: "goto rules_global"

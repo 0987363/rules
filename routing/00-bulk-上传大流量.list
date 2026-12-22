@@ -26,11 +26,42 @@ regexp:(^|\.)dkr-ecr(-fips)?\.[^.]+-\d+\.on\.aws$
 domain:ecr-public.aws.com
 domain:ecr-premium.aws.com
 
-# Oracle 商业区镜像仓库
+# OCI 镜像仓库，商业区短域名及区域端点
 domain:ocir.io
-domain:container-registry.oracle.com
-domain:container-registry-sydney.oracle.com
 regexp:^ocir\.[a-z0-9-]+-\d+\.oci\.oraclecloud\.com$
+
+# 塞尔维亚、欧盟主权云、美英政府云的 OCIR 端点
+domain:ocir.eu-jovanovac-1.oci.oraclecloud20.com
+domain:ocir.eu-frankfurt-2.oci.oraclecloud.eu
+domain:ocir.eu-madrid-2.oci.oraclecloud.eu
+domain:ocir.uk-gov-cardiff-1.oci.oraclegovcloud.uk
+domain:ocir.uk-gov-london-1.oci.oraclegovcloud.uk
+domain:ocir.us-gov-ashburn-1.oci.oraclegovcloud.com
+domain:ocir.us-gov-chicago-1.oci.oraclegovcloud.com
+domain:ocir.us-gov-phoenix-1.oci.oraclegovcloud.com
+domain:ocir.us-langley-1.oci.oraclegovcloud.com
+domain:ocir.us-luke-1.oci.oraclegovcloud.com
+
+# Oracle Container Registry 和官方区域镜像
+domain:container-registry.oracle.com
+domain:container-registry-amsterdam.oracle.com
+domain:container-registry-ashburn.oracle.com
+domain:container-registry-chuncheon.oracle.com
+domain:container-registry-frankfurt.oracle.com
+domain:container-registry-hyderabad.oracle.com
+domain:container-registry-jeddah.oracle.com
+domain:container-registry-london.oracle.com
+domain:container-registry-melbourne.oracle.com
+domain:container-registry-montreal.oracle.com
+domain:container-registry-mumbai.oracle.com
+domain:container-registry-osaka.oracle.com
+domain:container-registry-phoenix.oracle.com
+domain:container-registry-saopaulo.oracle.com
+domain:container-registry-seoul.oracle.com
+domain:container-registry-sydney.oracle.com
+domain:container-registry-tokyo.oracle.com
+domain:container-registry-toronto.oracle.com
+domain:container-registry-zurich.oracle.com
 
 # 对象存储
 # Cloudflare R2 的 API、镜像层及公共桶

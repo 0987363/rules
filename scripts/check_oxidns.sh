@@ -1,28 +1,25 @@
 #!/bin/sh
 # 在无外网的 OxiDNS 容器里实际加载文件，静态 check 无法发现所有正则编译错误。
 set -eu
-{
-    echo "plugins:"
-    for route in bulk cn fast; do
-        echo "  - tag: $route"
-        echo "    type: sequence"
-        echo '    args: [{exec: "reject NXDOMAIN"}]'
-    done
-    cat <<'YAML'
+cat >/tmp/check.yaml <<'YAML'
+include:
+  - /etc/oxidns/rules/rules.yaml
+plugins:
   - tag: routing
     type: sequence
     args:
-YAML
-    sed 's/^/      /' /etc/oxidns/rules/sequence.yaml
-    cat <<'YAML'
-      - exec: "reject NXDOMAIN"
+      - exec: "jump rules_dns"
+      - matches: "mark 10001"
+        exec: "reject NXDOMAIN"
+      - matches: "mark 10002"
+        exec: "reject REFUSED"
+      - exec: "reject SERVFAIL"
   - tag: test_dns
     type: udp_server
     args:
       listen: "127.0.0.1:53"
       entry: routing
 YAML
-} >/tmp/check.yaml
 
 oxidns start -c /tmp/check.yaml -d /tmp >/tmp/check.log 2>&1 &
 pid=$!

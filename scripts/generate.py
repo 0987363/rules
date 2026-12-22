@@ -1,6 +1,8 @@
 """从 routing/*.list 生成可独立加载的 OxiDNS 和 Loon 规则。"""
 
 import argparse
+from contextlib import contextmanager
+from dataclasses import dataclass, field
 import hashlib
 import os
 from pathlib import Path
@@ -9,6 +11,7 @@ import subprocess
 from tempfile import TemporaryDirectory
 
 import loon
+import oxidns
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -18,6 +21,21 @@ RAW = "https://raw.githubusercontent.com/0987363/rules/master/loon"
 HEADER = "# 由 scripts/generate.py 自动生成，请修改 routing/ 下的源文件。\n"
 # 同级按显式顺序加载，尤其是国内上传例外必须先于大陆云平台。
 POLICIES = {"bulk": "bulk", "cn": "DIRECT", "fast": "fast"}
+DNS_ROUTES = ("global", "cn")
+
+
+@dataclass
+class Groups:
+    access: dict = field(default_factory=dict)
+    dns: dict = field(default_factory=dict)
+
+
+def ordered(groups, policies):
+    return {
+        (level, route): groups[level, route]
+        for level in sorted({level for level, _ in groups})
+        for route in policies if (level, route) in groups
+    }
 
 
 def read_rules(path, *, source=False):
@@ -38,19 +56,23 @@ def read_rules(path, *, source=False):
 
 
 def read_groups(directory):
-    groups = {}
+    access, dns = {}, {}
     for path in sorted(directory.glob("*.list")):
         match = re.fullmatch(r"([0-9]{2})-([a-z]+)(?:-.+)?\.list", path.name)
         if not match or match[2] not in POLICIES:
             raise ValueError(f"无法判断优先级或分流方式 {path}")
-        groups.setdefault(match.groups(), []).extend(read_rules(path, source=True))
-    if not groups or not all(groups.values()):
+        level, route = match.groups()
+        hints = [line.strip()[6:].strip() for line in path.read_text(encoding="utf-8").splitlines()
+                 if line.strip().startswith("# dns:")]
+        if len(hints) > 1 or (hints and hints[0] not in DNS_ROUTES):
+            raise ValueError(f"重复或无效的 DNS 分类 {path}")
+        region = hints[0] if hints else ("cn" if route == "cn" else "global")
+        rules = list(read_rules(path, source=True))
+        access.setdefault((level, route), []).extend(rules)
+        dns.setdefault((level, region), []).extend(rules)
+    if not access or not all(access.values()):
         raise ValueError("没有源文件或存在空分组")
-    return {
-        (level, route): groups[level, route]
-        for level in sorted({level for level, _ in groups})
-        for route in POLICIES if (level, route) in groups
-    }
+    return Groups(ordered(access, POLICIES), oxidns.aggregate(dns))
 
 
 def download_dat(directory):
@@ -69,16 +91,24 @@ def download_dat(directory):
     return dat
 
 
+@contextmanager
+def geosite_dat(path):
+    if path:
+        yield path.resolve(strict=True)
+    else:
+        with TemporaryDirectory() as tmp:
+            yield download_dat(Path(tmp))
+
+
 def export_geosite(groups, dat):
     selectors = sorted({
-        rule.removeprefix("geosite:") for rules in groups.values()
+        rule.removeprefix("geosite:") for source in (groups.access, groups.dns) for rules in source.values()
         for rule in rules if rule.startswith("geosite:")
     })
     if not selectors:
         return {}
     with TemporaryDirectory() as tmp:
         directory = Path(tmp)
-        dat = dat.resolve(strict=True) if dat else download_dat(directory)
         output = directory / "export"
         output.mkdir()
         # 由 OxiDNS 解析 DAT 和属性筛选，容器不接触仓库或 Git 凭据。
@@ -100,9 +130,9 @@ def export_geosite(groups, dat):
 def render(groups, sites, translations=None, *, catalog=None):
     if catalog is None:
         catalog = loon.load_catalog()
-    files = {}
-    sequence, subscriptions = [], ["[Remote Rule]"]
-    for (level, route), source in groups.items():
+    files = oxidns.render(groups.dns, sites)
+    subscriptions = ["[Remote Rule]"]
+    for (level, route), source in groups.access.items():
         name = f"{level}-{route}.list"
         expanded = []
         for rule in source:
@@ -111,19 +141,16 @@ def render(groups, sites, translations=None, *, catalog=None):
             else:
                 expanded.append(rule)
         rules = list(dict.fromkeys(expanded))
-        files[f"oxidns/{name}"] = rules
-        sequence.extend([f'- matches: "qname &/etc/oxidns/rules/{name}"', f'  exec: "goto {route}"'])
         converted, skipped, limited = loon.convert(rules, translations, catalog=catalog)
         if converted:
             files[f"loon/{name}"] = converted
             subscriptions.append(
                 f"{RAW}/{name}, policy={POLICIES[route]}, tag={level}-{route}, enabled=true"
             )
-        print(f"{name}  OxiDNS {len(rules)}  Loon {len(converted)}  "
+        print(f"{name}  展开后 {len(rules)}  Loon {len(converted)}  "
               f"近似或部分覆盖 {limited}  未转换正则 {len(skipped)}")
         for rule in skipped:
             print(f"  未转换 {rule}")
-    files["oxidns/sequence.yaml"] = sequence
     files["loon/remote-rules.conf"] = subscriptions
     return {path: HEADER + "".join(line + "\n" for line in lines) for path, lines in files.items()}
 
@@ -135,7 +162,7 @@ def is_generated(path):
         return stream.readline() == HEADER
 
 
-def check_oxidns(files):
+def check_oxidns(files, dat):
     with TemporaryDirectory() as tmp:
         for name, content in files.items():
             if name.startswith("oxidns/"):
@@ -143,6 +170,7 @@ def check_oxidns(files):
         with (ROOT / "scripts/check_oxidns.sh").open() as script:
             subprocess.run([
                 "docker", "run", "--rm", "-i", "--network", "none", "--memory", "512m",
+                "-v", f"{dat}:/etc/oxidns/data/geosite.dat:ro",
                 "-v", f"{tmp}:/etc/oxidns/rules:ro", "--entrypoint", "sh", OXIDNS,
             ], stdin=script, check=True)
 
@@ -155,7 +183,9 @@ def publish(root, files):
         if folder.is_symlink():
             raise ValueError(f"拒绝写入符号链接 {folder}")
         folder.mkdir(exist_ok=True)
-        for path in folder.glob("[0-9][0-9]-*.list"):
+        for path in folder.iterdir():
+            if path.suffix != ".list" and not (target == "oxidns" and path.name in oxidns.OLD_CONFIGS):
+                continue
             if path.relative_to(root).as_posix() not in files and is_generated(path):
                 stale.add(path)
     for name in files:
@@ -173,6 +203,7 @@ if __name__ == "__main__":
     parser.add_argument("--geosite", type=Path, help="复用本地 geosite.dat，默认在线下载并校验")
     args = parser.parse_args()
     groups = read_groups(ROOT / "routing")
-    files = render(groups, export_geosite(groups, args.geosite))
-    check_oxidns(files)
+    with geosite_dat(args.geosite) as dat:
+        files = render(groups, export_geosite(groups, dat))
+        check_oxidns(files, dat)
     publish(ROOT, files)

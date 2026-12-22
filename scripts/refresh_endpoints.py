@@ -13,11 +13,14 @@ AWS = "https://docs.aws.amazon.com/"
 S3 = AWS + "AmazonS3/latest/userguide/"
 SDK = "https://raw.githubusercontent.com/boto/botocore/develop/botocore/data/"
 OCI = "https://docs.oracle.com/en-us/iaas/"
+OCR = "https://container-registry.oracle.com/ords/ocr/ba/os/oraclelinux"
 
 
 def download(url):
+    # Oracle 镜像页重定向时需要沿用当前请求的会话。
     return subprocess.check_output([
-        "curl", "-fsSL", "--proto", "=https", "--max-time", "60", "--retry", "2", url,
+        "curl", "-fsSL", "--proto", "=https", "--max-time", "60", "--retry", "2",
+        *(["--cookie", ""] if url == OCR else []), url,
     ]).decode()
 
 
@@ -114,17 +117,28 @@ def aws(get):
 def oracle(get):
     index = json.loads(get(OCI + "api/specs/index.json"))
     listed = {urlsplit(url).hostname for url in index["container-registry"]["endpoints"]}
+    # registry 是管理 API。只收录 Docker 拉取和推送使用的仓库及其别名。
+    registry = get(OCI + "Content/Registry/Concepts/registryprerequisites.htm")
+    aliases = re.findall(r"https://([a-z0-9-]+\.ocir\.io)\b", registry)
+    mirrors = re.findall(r'<option value="(container-registry-[a-z0-9-]+\.oracle\.com)"', get(OCR))
+    if not aliases or not mirrors:
+        raise ValueError("Oracle 镜像仓库别名或区域镜像清单为空")
+    listed.update(aliases)
+    listed.update(mirrors)
+    listed.add("container-registry.oracle.com")
     for url in index["objectstorage"]["endpoints"]:
         match = re.search(r"(?:swift)?objectstorage\.[a-z0-9.-]+", url)
         if match:
             listed.add(match[0])
     for page in ("gov-cloud/govfedramp", "gov-cloud/govfeddod",
                  "uk-sovereign-cloud/home", "uk-sovereign-cloud/api-endpoints"):
+        document = get(OCI + "Content/" + page + ".htm")
         hosts = re.findall(r"https://((?:console|(?:swift)?objectstorage)\.[a-z0-9-]+\.oraclegovcloud\.(?:uk|com))",
-                           get(OCI + "Content/" + page + ".htm"))
+                           document)
         if not hosts:
             raise ValueError(f"政府云端点表为空 {page}")
         listed.update(hosts)
+        listed.update(re.findall(r"\bocir\.[a-z0-9-]+\.oci\.oraclegovcloud\.(?:uk|com)\b", document))
 
     # https://docs.oracle.com/en-us/iaas/Content/Object/Concepts/dedicatedendpoints.htm
     # https://docs.oracle.com/en-us/iaas/Content/Object/Concepts/use-ipv6-urls.htm
@@ -132,6 +146,7 @@ def oracle(get):
     # https://raw.githubusercontent.com/oracle/oci-python-sdk/master/src/oci/regions_definitions.py
     eu, = tables(get(OCI + "Content/sovereign-cloud/eu-sovereign-cloud.htm"), ["Region Name", "Region Identifier"])
     derived = {f"objectstorage.{row[1]}.oraclecloud.eu" for row in eu}
+    derived.update(f"ocir.{row[1]}.oci.oraclecloud.eu" for row in eu)
     for host in listed:
         if host.startswith("objectstorage.") and host.endswith(".oraclecloud.com"):
             derived.add("swift" + host)

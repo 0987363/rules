@@ -1,6 +1,6 @@
 # 域名分流规则
 
-在 [routing/](routing/) 维护源规则。通过 Worktrunk 提交时，[项目钩子](.config/wt.toml) 在本地调用 Codex，将规则和生成文件放进同一次提交。推送后客户端即可从仓库更新订阅。
+在 [routing/](routing/) 维护源规则。OxiDNS 按域名选择国内或海外解析，Loon 按业务选择访问线路。通过 Worktrunk 提交时，[项目钩子](.config/wt.toml) 将源规则和生成文件放进同一次提交。
 
 ## 提交规则
 
@@ -13,21 +13,86 @@ wt step commit --stage=none
 
 新增文件用 `git add -- 文件路径` 暂存。若要先查看转换结果，运行 `wt hook pre-commit routing`，再用 `git diff --cached` 核对。直接运行 `git commit`、`wt step commit --dry-run` 或跳过项目钩子都不会触发转换。
 
-- 钩子对比 HEAD 和暂存区，仅将新增、修改后的源规则交给只读的 `codex exec` 转换为 Loon 规则。OxiDNS 直接沿用暂存的源规则原文。删除和改名会同步清理旧分组。只改注释或无关文件时跳过转换。
-- 只更新云端点快照时，钩子在本地按暂存的快照重新生成各组 Loon 规则，包括从 GeoSite 展开的历史正则，无需调用 Codex。
-- 受影响分组的 GeoSite 由本地 OxiDNS 展开。默认下载并校验 [Loyalsoldier 的 geosite.dat](https://github.com/Loyalsoldier/v2ray-rules-dat)，也可以设置环境变量 `GEOSITE_DAT` 指向本地文件。其他分组沿用已提交的展开结果。
+- 钩子对比 HEAD 和暂存区，仅将新增、修改后的源规则交给只读的 `codex exec` 转换为 Loon 规则。只改 DNS 分类或云端点快照无需调用 Codex。删除和改名会同步清理旧分组。
+- 默认下载并校验 [Loyalsoldier 的 geosite.dat](https://github.com/Loyalsoldier/v2ray-rules-dat)，也可以设置 `GEOSITE_DAT` 指向本地文件。同一份数据用于检查 DNS 规则覆盖范围、展开 Loon 订阅和验证 OxiDNS 配置。
 - 钩子核对 Codex 的转换结果，在隔离容器中实际加载 OxiDNS 规则，然后只追加暂存受影响的生成文件。转换失败、校验失败或生成文件已有冲突编辑时会中止提交。手写 Loon 订阅保持独立。
 
-## 加载顺序
+## OxiDNS 在线解析规则
+
+[oxidns/rules.yaml](oxidns/rules.yaml) 是唯一需要订阅的仓库文件。它通过 OxiDNS 的 [GeoSite 和 domain_set](https://oxidns.org/en/plugin-reference/provider/domain/) 加载分组与补充规则，运行时从 `/etc/oxidns/data/geosite.dat` 读取分组成员。普通域名清单无法直接解释 `geosite:google`。
+
+### 首次命中顺序
+
+| 优先级 | 解析方向 | 范围与示例 |
+| --- | --- | --- |
+| 01 | 国内 | 优先使用国内入口，包括 AWS、Amazon、Azure、Microsoft、Apple 的大陆规则、飞书、`larkoffice.com` 和青云存储 |
+| 02 | 海外 | 需要优先海外解析的例外，包括 Google 整组、香港及海外 OSS、Lark 国际版等 |
+| 03 | 国内 | 通用 `geosite:cn` 分组 |
+
+以上三段均未命中时，`rules_dns` 直接标记为海外解析。AWS 全球端点、Oracle 镜像仓库等无需再逐一列出。国内入口优先，例如 `larkoffice.com` 先于 `lark-global` 命中。第二段先于 `cn` 匹配，因此 `googleapis.cn`、`g.cn` 和 `oss-cn-hongkong.aliyuncs.com` 仍走海外。
+
+生成器从 [大陆云平台清单](routing/00-cn-大陆云平台.list) 等国内规则提取第一级，保留 `apple@cn` 和 `apple-cn` 两个不同的选择器。国内上传清单中的四个青云存储端点沿用 `qsstor.com` 父域。已由通用 `cn` 覆盖且不会被第二级截走的条目不重复写入。
+
+第二级参考 [通用国内清单](routing/03-cn.list) 之前的海外业务规则。除明确保留的 Google 整组外，生成时核对这些规则与当前域名库中 `cn` 的交集，排除第一级已覆盖的部分。GeoSite 分组按整组保留，普通域名和正则按源规则保留。这里的选择依据是已有分流优先级，网络稳定性需另行实测。更新域名库后可全量刷新以重新计算交集。
+
+默认按源文件名中的 `cn` 标识国内域名。解析方向与访问线路不一致时，在文件中单独写一行 `# dns: cn` 或 `# dns: global`。例如 [国内上传清单](routing/00-bulk-国内上传大流量.list) 使用国内 DNS，Loon 仍走 `bulk`。
+
+### 主配置只需接入一次
+
+先准备好 `geosite.dat` 和一份已验证的 `rules.yaml`。OxiDNS 在启动下载插件前读取 [include](https://oxidns.org/configuration/global/#include)，所以首次启动必须能读取本地文件。把下面的路径并入主配置顶层的 `include`。
+
+```yaml
+include:
+  - /etc/oxidns/rules/rules.yaml
+```
+
+在请求处理序列的 `args` 中，将以下条目放在本地拦截、重写、内网域名处理和缓存之后，替换原有的公网分流。把 `resolve_cn` 和 `resolve_overseas` 替换为本机国内和海外解析序列的标签。
+
+```yaml
+- exec: "jump rules_dns"
+- matches: "mark 10001"
+  exec: "goto resolve_cn"
+- matches: "mark 10002"
+  exec: "goto resolve_overseas"
+```
+
+请为国内和海外解析分别保留请求标记 `10001`、`10002`。每次调用保留其他标记，只追加一个解析标记。未命中三段规则的查询也会带上 `10002`，无需额外配置海外兜底清单。上游、监听地址、认证和更新调度由本机配置管理。
+
+### 定时下载和重载
+
+发布到 `master` 后，下面的示例可并入本机 `plugins`。已有下载任务时也可以把 URL 加入现有下载清单并在更新后执行完整 `reload`。普通 `reload_provider` 只刷新数据，不会重新读取 YAML 中的选择器和顺序。详见 [OxiDNS 维护与调度](https://oxidns.org/plugin-reference/executor/maintenance/)。
+
+```yaml
+- tag: download_routing
+  type: download
+  args:
+    startup_if_missing: false
+    downloads:
+      - url: "https://raw.githubusercontent.com/0987363/rules/master/oxidns/rules.yaml"
+        dir: "/etc/oxidns/rules"
+- tag: reload_routing
+  type: reload
+- tag: update_routing
+  type: cron
+  args:
+    timezone: Asia/Shanghai
+    jobs:
+      - name: refresh_routing
+        schedule: "40 6 * * *"
+        executors:
+          - "$download_routing"
+          - "$reload_routing"
+```
+
+订阅文件能定义插件，只应加载可信来源。内置下载会覆盖本地文件，建议保留上一份可用配置。需要在替换前校验时，先下载到临时目录，用包含该文件的完整主配置验证通过，再原子替换并重载。
+
+## Loon 加载顺序
 
 源文件名为 `两位优先级-分流方式[-分类].list`。数字越小越先匹配，同级依次匹配 `bulk`、`cn`、`fast`。例如国内上传例外 `00-bulk` 先于大陆云平台 `00-cn`。只在同一编号、同一分流方式内合并和去重，所有 `02-fast-*.list` 都归入 `02-fast.list`。
 
-| 客户端 | 加载方式 |
-| --- | --- |
-| OxiDNS | 把 [oxidns/](oxidns/) 中的 `.list` 放到 `/etc/oxidns/rules/`，将 [sequence.yaml](oxidns/sequence.yaml) 的条目放在请求处理 `sequence` 的 `args` 中，位于默认出口之前。将 `goto` 指向自己配置的 `bulk`、`cn`、`fast` 序列。 |
-| Loon | 将 [remote-rules.conf](loon/remote-rules.conf) 中的订阅按原顺序加入 `[Remote Rule]`。默认 `cn` 使用 `DIRECT`，请将 `bulk`、`fast` 对应到自己的策略组。已有手写订阅独立维护。 |
+将 [remote-rules.conf](loon/remote-rules.conf) 中的订阅按原顺序加入 `[Remote Rule]`。默认 `cn` 使用 `DIRECT`，请将 `bulk`、`fast` 对应到自己的策略组。已有手写订阅独立维护。
 
-OxiDNS 保留 `domain:`、`full:`、`keyword:`、`regexp:`。Loon 对已审核的云服务正则用 [AND 和 OR](https://nsloon.app/docs/Rule/logic_rule/) 组合平台后缀和业务关键词，或使用 [DOMAIN-WILDCARD](https://nsloon.app/docs/Rule/domain_rule/)（build 1008+）。`full:` 仍对应 `DOMAIN`。Google Play 下载正则只在同组父域已覆盖时省略。
+Loon 对已审核的云服务正则用 [AND 和 OR](https://nsloon.app/docs/Rule/logic_rule/) 组合平台后缀和业务关键词，或使用 [DOMAIN-WILDCARD](https://nsloon.app/docs/Rule/domain_rule/)（build 1008+）。`full:` 仍对应 `DOMAIN`。Google Play 下载正则只在同组父域已覆盖时省略。
 
 ## 云端点和覆盖范围
 
@@ -41,17 +106,17 @@ OxiDNS 保留 `domain:`、`full:`、`keyword:`、`regexp:`。Loon 对已审核�
 
 简化会改变部分主机的分流。ECR 使用带点号的关键词，避免误命中 `secretsmanager`。其他服务的主机名如含 `s3express` 或 `objectstorage.` 仍可能走 bulk。Google 的 `*-storage.googleapis.com`、Oracle 镜像及政府云控制台、ChatGPT 的通配符允许 `*` 跨越点号。阿里云 OSS 继续按公网清单逐端点匹配，未列出的公网地域可能落到 cn。
 
-生成时，终端按分组显示近似或部分覆盖的数量，并逐条列出 Loon 未转换的正则。OxiDNS 保留原正则。
+生成时，终端按分组显示近似或部分覆盖的数量，并逐条列出 Loon 未转换的正则。
 
 | 厂商 | 官方资料及范围 |
 | --- | --- |
 | AWS | [ECR](https://docs.aws.amazon.com/general/latest/gr/ecr.html)、[S3](https://docs.aws.amazon.com/general/latest/gr/s3.html)、[S3 Express](https://docs.aws.amazon.com/AmazonS3/latest/userguide/s3-express-Regions-and-Zones.html)、[S3 Vectors](https://docs.aws.amazon.com/AmazonS3/latest/userguide/s3-vectors-regions-quotas.html) 和 [SDK](https://github.com/boto/botocore/tree/develop/botocore/data)。用端点表核验覆盖。简化匹配也允许未列出的地域和可用区。 |
 | Google Cloud | [位置端点](https://docs.cloud.google.com/storage/docs/locational-endpoints) 用通配符，[区域端点](https://docs.cloud.google.com/storage/docs/regional-endpoints) 用 `rep.googleapis.com` 与 `storage.` 组合。 |
 | 阿里云 | [OSS 公网及双栈表](https://www.alibabacloud.com/help/en/oss/user-guide/regions-and-endpoints) 和[公网接入点](https://www.alibabacloud.com/help/en/oss/developer-reference/getaccesspoint)。香港和海外不加入内网或 PrivateLink。 |
-| Oracle | [服务端点](https://docs.oracle.com/en-us/iaas/api/)、[专用端点](https://docs.oracle.com/en-us/iaas/Content/Object/Concepts/dedicatedendpoints.htm) 和各主权云的独立清单。原镜像正则仅匹配 `oraclecloud.com`，未包含 `ocir.eu-jovanovac-1.oci.oraclecloud20.com`。 |
+| Oracle | 核对 [OCIR 区域端点和别名](https://docs.oracle.com/en-us/iaas/Content/Registry/Concepts/registryprerequisites.htm)、[OCR 区域镜像](https://container-registry.oracle.com/ords/ocr/ba/os/oraclelinux)、[对象存储专用端点](https://docs.oracle.com/en-us/iaas/Content/Object/Concepts/dedicatedendpoints.htm) 和各主权云清单。镜像仓库包括 Jovanovac、欧盟主权云和美英政府云。 |
 | 华为云 | [OBS 表 3](https://support.huaweicloud.com/usermanual-obs/obs_41_0003.html) 的大陆区域、双栈和专线模板。快照保留人工核对的地域表，简化规则按含 `cn-` 的 OBS 关键词匹配。 |
 
-常规提交不会联网刷新云厂商目录。更新时先核对华为云表 3 和脚本中的模板来源，再运行以下命令，检查新增及移除的端点后暂存快照。Worktrunk 会按暂存的快照重新生成受影响的 Loon 清单和报告。
+常规提交不会联网刷新云厂商目录。更新时先核对华为云表 3 和脚本中的模板来源，再运行以下命令，检查新增及移除的端点后暂存快照。Worktrunk 会按暂存的快照重新生成受影响的 Loon 清单。
 
 ```sh
 python3 -B scripts/refresh_endpoints.py
