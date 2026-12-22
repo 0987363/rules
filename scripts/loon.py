@@ -77,9 +77,16 @@ def regex_rules(pattern):
     return rules
 
 
-def convert(rules):
+def convert(rules, translations=None):
     result, skipped = [], []
     for rule in rules:
+        if translations and rule in translations:
+            entries = translations[rule]["loon"]
+            if entries:
+                result.extend(entries)
+            else:
+                skipped.append(rule)
+            continue
         kind, value = rule.split(":", 1)
         if kind != "regexp":
             result.append(f"{TYPES[kind]},{value}")

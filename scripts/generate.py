@@ -97,13 +97,16 @@ def export_geosite(groups, dat):
         return sites
 
 
-def render(groups, sites):
+def render(groups, sites, translations=None):
+    translations = translations or {}
     files = {}
     sequence, subscriptions, report = [], ["[Remote Rule]"], []
     for (level, route), source in groups.items():
         name = f"{level}-{route}.list"
         expanded = []
         for rule in source:
+            if rule in translations:
+                rule = translations[rule]["oxidns"]
             if rule.startswith("geosite:"):
                 expanded.extend(sites[rule])
             else:
@@ -111,7 +114,7 @@ def render(groups, sites):
         rules = list(dict.fromkeys(expanded))
         files[f"oxidns/{name}"] = rules
         sequence.extend([f'- matches: "qname &/etc/oxidns/rules/{name}"', f'  exec: "goto {route}"'])
-        converted, skipped = loon.convert(rules)
+        converted, skipped = loon.convert(rules, translations)
         if converted:
             files[f"loon/{name}"] = converted
             subscriptions.append(
