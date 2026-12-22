@@ -25,17 +25,21 @@ wt step commit --stage=none
 
 | 优先级 | 解析方向 | 范围与示例 |
 | --- | --- | --- |
-| 01 | 国内 | 优先使用国内入口，包括 AWS、Amazon、Azure、Microsoft、Apple 的大陆规则、飞书、`larkoffice.com` 和青云存储 |
+| 01 | 国内 | AWS、Amazon、Azure、Microsoft、Apple 的大陆规则，Windows 更新、飞书、`larkoffice.com`、青云存储、`ecotopiago.com` 和 `mootunego.com` |
 | 02 | 海外 | 需要优先海外解析的例外，包括 Google 整组、香港及海外 OSS、Lark 国际版等 |
 | 03 | 国内 | 通用 `geosite:cn` 分组 |
 
 以上三段均未命中时，`rules_dns` 直接标记为海外解析。AWS 全球端点、Oracle 镜像仓库等无需再逐一列出。国内入口优先，例如 `larkoffice.com` 先于 `lark-global` 命中。第二段先于 `cn` 匹配，因此 `googleapis.cn`、`g.cn` 和 `oss-cn-hongkong.aliyuncs.com` 仍走海外。
 
-生成器从 [大陆云平台清单](routing/00-cn-大陆云平台.list) 等国内规则提取第一级，保留 `apple@cn` 和 `apple-cn` 两个不同的选择器。国内上传清单中的四个青云存储端点沿用 `qsstor.com` 父域。已由通用 `cn` 覆盖且不会被第二级截走的条目不重复写入。
+选择国内解析时，核对用户实际使用的业务是否有稳定的大陆服务，例如更新文件分发、网银登录或音视频会议。仅有中文介绍页、国内落地页或一次成功的 HTTPS 响应，不能作为调整整组解析方向的依据。
+
+生成器从 [大陆云平台清单](routing/00-cn-大陆云平台.list) 和 [国内解析专用清单](routing/00-dns-cn.list) 等规则提取第一级，保留 `apple@cn` 和 `apple-cn` 两个不同的选择器。国内上传清单中的四个青云存储端点沿用 `qsstor.com` 父域。已由通用 `cn` 覆盖且不会被第二级截走的条目不重复写入。
 
 第二级参考 [通用国内清单](routing/03-cn.list) 之前的海外业务规则。除明确保留的 Google 整组外，生成时核对这些规则与当前域名库中 `cn` 的交集，排除第一级已覆盖的部分。GeoSite 分组按整组保留，普通域名和正则按源规则保留。这里的选择依据是已有分流优先级，网络稳定性需另行实测。更新域名库后可全量刷新以重新计算交集。
 
 默认按源文件名中的 `cn` 标识国内域名。解析方向与访问线路不一致时，在文件中单独写一行 `# dns: cn` 或 `# dns: global`。例如 [国内上传清单](routing/00-bulk-国内上传大流量.list) 使用国内 DNS，Loon 仍走 `bulk`。
+
+只指定解析方向时，使用 `routing/两位优先级-dns-cn.list` 或 `routing/两位优先级-dns-global.list`，按上述优先级参与 OxiDNS 生成，不写入 Loon。例如 `geosite:win-update` 在第一级使用国内解析，Loon 仍由 [大流量清单](routing/01-bulk-大流量.list) 处理下载。
 
 ### 主配置只需接入一次
 

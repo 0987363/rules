@@ -14,12 +14,15 @@ plugins:
         - "azure@cn"
         - "feishu"
         - "microsoft@cn"
+        - "win-update"
   - tag: rules_01_cn
     type: domain_set
     args:
       sets: ["rules_01_cn_site"]
       exps:
+        - "domain:ecotopiago.com"
         - "domain:larkoffice.com"
+        - "domain:mootunego.com"
         - "domain:qsstor.com"
 
   # 02 海外解析例外
@@ -41,7 +44,6 @@ plugins:
         - "standardchartered"
         - "visa"
         - "webex"
-        - "win-update"
         - "zoom"
   - tag: rules_02_global
     type: domain_set
@@ -50,7 +52,6 @@ plugins:
       exps:
         - "domain:alipay.hk"
         - "domain:oss-accelerate-overseas.aliyuncs.com"
-        - "domain:software.download.prss.microsoft.com"
         - "regexp:(^|\\.)(cn-hongkong|(ap|eu|me|na|sa|us)-[a-z]+-[0-9]+)\\.oss\\.aliyuncs\\.com$"
         - "regexp:(^|\\.)oss-(cn-hongkong|(ap|eu|me|na|sa|us)-[a-z]+-[0-9]+)(\\.oss-accesspoint)?\\.aliyuncs\\.com$"
 

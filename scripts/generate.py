@@ -58,6 +58,11 @@ def read_rules(path, *, source=False):
 def read_groups(directory):
     access, dns = {}, {}
     for path in sorted(directory.glob("*.list")):
+        # 仅指定解析方向的规则不参与访问线路分组，同一服务可以保留原有下载线路。
+        dns_only = re.fullmatch(r"([0-9]{2})-dns-(cn|global)\.list", path.name)
+        if dns_only:
+            dns.setdefault(dns_only.groups(), []).extend(read_rules(path, source=True))
+            continue
         match = re.fullmatch(r"([0-9]{2})-([a-z]+)(?:-.+)?\.list", path.name)
         if not match or match[2] not in POLICIES:
             raise ValueError(f"无法判断优先级或分流方式 {path}")

@@ -28,7 +28,8 @@ def aggregate(groups):
     domestic.discard("geosite:cn")
     if any(r.endswith(".qsstor.com") and r.startswith("domain:") for r in domestic):
         domestic.add("domain:qsstor.com")
-    return {1: sorted(domestic), 2: sorted(overseas), 3: ["geosite:cn"] if boundary else []}
+    # 完全相同的规则优先按国内解析。主机精确匹配与父域覆盖仍分别判断。
+    return {1: sorted(domestic), 2: sorted(overseas - domestic), 3: ["geosite:cn"] if boundary else []}
 
 
 def covered(host, domains):

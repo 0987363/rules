@@ -1,0 +1,7 @@
+# 仅指定国内解析，访问线路由原有业务规则决定。
+domain:ecotopiago.com
+domain:mootunego.com
+
+# Windows 更新在国内解析，下载仍走原有大流量线路。
+geosite:win-update
+domain:software.download.prss.microsoft.com
