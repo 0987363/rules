@@ -1,0 +1,36 @@
+# 由 scripts/generate.py 自动生成，请修改 routing/ 下的源文件。
+# 00-bulk.list
+regexp:.+\.dkr\.ecr\.[^\.]+\.amazonaws\.com$
+regexp:(^|\.)ecr(-fips|-public)?\.[^.]+-\d+(\.vpce)?\.amazonaws\.com$
+regexp:(^|\.)ecr(-fips|-public)?\.[^.]+-\d+\.api\.aws$
+regexp:(^|\.)dkr-ecr(-fips)?\.[^.]+-\d+\.on\.aws$
+regexp:^ocir\.[a-z0-9-]+-\d+\.oci\.oraclecloud\.com$
+regexp:^[a-z0-9]+-apidata\.googleusercontent\.com$
+regexp:(^|\.)(us|eu|asia|nam[0-9]+|eur[0-9]+|asia[0-9]+|[a-z]+-[a-z]+[0-9]+)-storage\.googleapis\.com$
+regexp:(^|\.)storage\.[a-z0-9-]+(\.p)?\.rep\.googleapis\.com$
+regexp:(^|\.)oss-(cn-hongkong|(ap|eu|me|na|sa|us)-[a-z]+-[0-9]+)(\.oss-accesspoint)?\.aliyuncs\.com$
+regexp:(^|\.)(cn-hongkong|(ap|eu|me|na|sa|us)-[a-z]+-[0-9]+)\.oss\.aliyuncs\.com$
+regexp:(^|\.)s3(-fips)?\.(dualstack\.)?[^.]+-\d+(\.vpce)?\.amazonaws\.(com|eu)$
+regexp:(^|\.)s3-(website-)?[a-z]{2,4}-[a-z0-9-]+-\d+\.amazonaws\.com$
+regexp:(^|\.)s3-website\.[^.]+-\d+\.amazonaws\.(com|eu)$
+regexp:(^|\.)s3-(accesspoint|control|object-lambda|outposts)(-fips)?\.(dualstack\.)?[^.]+-\d+(\.vpce)?\.amazonaws\.(com|eu)$
+regexp:(^|\.)s3express(-[a-z0-9-]+)?\.(dualstack\.)?[^.]+-\d+(\.vpce)?\.amazonaws\.(com|eu)$
+regexp:(^|\.)s3(tables|vectors|files)(-fips)?\.[^.]+-\d+(\.vpce)?\.amazonaws\.(com|eu)$
+regexp:(^|\.)s3(-(accesspoint|control|object-lambda|outposts))?(-fips)?\.[^.]+-\d+\.api\.(aws|amazonwebservices\.eu)$
+regexp:(^|\.)s3(express[-a-z0-9]*|tables|vectors|files)(-fips)?\.[^.]+-\d+\.api\.(aws|amazonwebservices\.eu)$
+regexp:(^|\.)(swift)?objectstorage\.[a-z0-9-]+-\d+\.(oci\.)?oraclecloud(20)?\.com$
+regexp:(^|\.)(swift)?objectstorage\.[a-z0-9-]+-\d+\.(oci\.)?oraclecloud\.eu$
+regexp:(^|\.)(swift)?objectstorage\.[a-z0-9-]+-\d+\.(oci\.)?oraclegovcloud\.(com|uk)$
+regexp:(^|\.)(swift)?objectstorage\.[a-z0-9-]+-\d+\.(ds\.)?oci\.customer-oci\.com$
+regexp:(^|\.)obs(-private)?\.(dualstack\.)?cn-(north|east|south|southwest|northwest|central)-[0-9]+\.myhuaweicloud\.com$
+# 01-bulk.list
+regexp:^r+[0-9]+(---|\.)sn-(2x3|ni5|j5o)\w{5}\.googlevideo\.com$
+regexp:^r+[0-9]+(---|\.)sn-(2x3|ni5|j5o)\w{5}\.xn--ngstr-lra8j\.com$
+# 02-fast.list
+regexp:^chatgpt-async-webps-prod-\S+-\d+\.webpubsub\.azure\.com$
+regexp:^r+[0-9]+(---|\.)sn-(2x3|ni5|j5o)\w{5}\.googlevideo\.com$
+regexp:^r+[0-9]+(---|\.)sn-(2x3|ni5|j5o)\w{5}\.xn--ngstr-lra8j\.com$
+# 04-fast.list
+regexp:^console\.[a-z0-9-]+-\d+\.oraclegovcloud\.(com|uk)$
+# 05-bulk.list
+regexp:.+\.dkr\.ecr\.[^\.]+\.amazonaws\.com$
