@@ -51,11 +51,23 @@ geosite:primevideo
 domain:cloudflarestream.com
 domain:videodelivery.net
 
+# Google 视频广告
+domain:c.2mdn.net
+
 # Google 相册的专用媒体主机，网页由 Google 整组匹配
 domain:photos.fife.usercontent.google.com
 
+# Reddit 视频
+domain:v.redd.it
+domain:packaged-media.redd.it
+
+# Reddit 图片
+domain:i.redd.it
+domain:preview.redd.it
+domain:external-preview.redd.it
+
 # 维基媒体文件主机优先于新闻清单中的 Wikimedia 分组
-full:upload.wikimedia.org
+domain:upload.wikimedia.org
 
 # 操作系统与软件更新
 # Apple 与 Windows 更新
@@ -100,4 +112,4 @@ domain:yum.oracle.com
 
 # OpenAI
 domain:oaistatic.com
-full:releases.openai.com
+domain:releases.openai.com

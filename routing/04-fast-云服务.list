@@ -4,8 +4,8 @@ geosite:redis
 geosite:sentry
 domain:youtrack.cloud
 domain:bugsnag.com
-full:app.eu.terraform.io
-full:app.terraform.io
+domain:app.eu.terraform.io
+domain:app.terraform.io
 
 # AWS 商业区、欧洲主权云及美国政府云，镜像和对象存储由 01 级先匹配
 geosite:aws
@@ -23,8 +23,8 @@ regexp:^console\.[a-z0-9-]+-\d+\.oraclegovcloud\.(com|uk)$
 domain:portal.azure.us
 domain:login.microsoftonline.us
 
-# 镜像平台的管理控制台。IBM 的子域还承载独立服务
-full:cloud.ibm.com
+# 镜像平台的管理控制台及其下级子域
+domain:cloud.ibm.com
 domain:cloud.digitalocean.com
 domain:cloud.elastic.co
 domain:console.redhat.com
