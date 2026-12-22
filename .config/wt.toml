@@ -1,6 +1,6 @@
 [pre-commit]
 routing = '''
-git diff --cached --quiet --no-renames -- ':(glob)routing/*.list' || {
-    [ "$?" -eq 1 ] && python3 -B scripts/staged.py
+git diff --cached --quiet --no-renames -- ':(glob)routing/*.list' data/cloud-endpoints.json || {
+    [ "$?" -eq 1 ] && CODEX_HOME="$HOME/.codex-plus" python3 -B scripts/staged.py
 }
 '''

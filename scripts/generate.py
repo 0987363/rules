@@ -97,16 +97,15 @@ def export_geosite(groups, dat):
         return sites
 
 
-def render(groups, sites, translations=None):
-    translations = translations or {}
+def render(groups, sites, translations=None, *, catalog=None):
+    if catalog is None:
+        catalog = loon.load_catalog()
     files = {}
-    sequence, subscriptions, report = [], ["[Remote Rule]"], []
+    sequence, subscriptions = [], ["[Remote Rule]"]
     for (level, route), source in groups.items():
         name = f"{level}-{route}.list"
         expanded = []
         for rule in source:
-            if rule in translations:
-                rule = translations[rule]["oxidns"]
             if rule.startswith("geosite:"):
                 expanded.extend(sites[rule])
             else:
@@ -114,18 +113,18 @@ def render(groups, sites, translations=None):
         rules = list(dict.fromkeys(expanded))
         files[f"oxidns/{name}"] = rules
         sequence.extend([f'- matches: "qname &/etc/oxidns/rules/{name}"', f'  exec: "goto {route}"'])
-        converted, skipped = loon.convert(rules, translations)
+        converted, skipped, limited = loon.convert(rules, translations, catalog=catalog)
         if converted:
             files[f"loon/{name}"] = converted
             subscriptions.append(
                 f"{RAW}/{name}, policy={POLICIES[route]}, tag={level}-{route}, enabled=true"
             )
-        if skipped:
-            report.extend([f"# {name}", *skipped])
-        print(f"{name}  OxiDNS {len(rules)}  Loon {len(converted)}  未转换正则 {len(skipped)}")
+        print(f"{name}  OxiDNS {len(rules)}  Loon {len(converted)}  "
+              f"近似或部分覆盖 {limited}  未转换正则 {len(skipped)}")
+        for rule in skipped:
+            print(f"  未转换 {rule}")
     files["oxidns/sequence.yaml"] = sequence
     files["loon/remote-rules.conf"] = subscriptions
-    files["loon/unconverted.txt"] = report
     return {path: HEADER + "".join(line + "\n" for line in lines) for path, lines in files.items()}
 
 

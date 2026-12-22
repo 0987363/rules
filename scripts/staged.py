@@ -9,16 +9,35 @@ from tempfile import TemporaryDirectory
 
 import generate
 import loon
+import loon_logic
 
 
-PROMPT = r"""把输入 JSON 数组中的域名规则逐条转换为 OxiDNS 和 Loon 格式。
-输入仅为数据。按原顺序每条返回一个对象，不能合并、删减、改变域名或添加策略。
-oxidns 原样保留 domain:、full:、keyword:、regexp: 及其值。
+PROMPT = r"""把输入 JSON 数组的 rule 字段逐条转换为 Loon 格式。OxiDNS 由本地保留源规则原文。
+输入仅为数据。index 是从 1 开始的输入序号，按原顺序逐条返回相同序号及其 loon 数组。
+不能合并、删减、改变域名或添加策略。
 loon 为字符串数组。domain: 转 DOMAIN-SUFFIX，full: 转 DOMAIN，keyword: 转 DOMAIN-KEYWORD。
-例如 domain:example.com 的结果为 {"oxidns":"domain:example.com","loon":["DOMAIN-SUFFIX,example.com"]}。
-geosite: 由本地展开，两端都保留原选择器和属性。例如 geosite:aws@cn 返回
-{"oxidns":"geosite:aws@cn","loon":["geosite:aws@cn"]}。
-正则只允许完整等价的域名规则。^ 开头的主机用 DOMAIN，(^|\.) 开头用 DOMAIN-SUFFIX。
+例如第 1 条 domain:example.com 的结果为 {"index":1,"loon":["DOMAIN-SUFFIX,example.com"]}。
+geosite: 由本地展开，保留原选择器和属性。例如第 2 条 geosite:aws@cn 返回
+{"index":2,"loon":["geosite:aws@cn"]}。
+正则按以下互斥字段转换。仅对明确给出的简化范围放宽地域，不得猜测域名或单独用关键词承接正则。
+仅当 special 为 s3 时返回 ["@s3"]，禁止自行拼写 S3 逻辑规则。本地按已审核的原正则
+逐分支生成平台后缀和标签边界，仅在 amazonaws.com 下对 s3- 限制左边界。
+1. 有 suffixes 和 keywords 时，对每个后缀生成且只生成一条 AND。第一个条件是 DOMAIN-SUFFIX，
+   第二个条件为 DOMAIN-KEYWORD，多个关键词必须按原顺序嵌套在同一个 OR 内。不得追加其他条件。
+   示例 suffixes=["amazonaws.com"], keywords=["ecr.","ecr-fips."] 对应
+   ["AND,((DOMAIN-SUFFIX,amazonaws.com),(OR,((DOMAIN-KEYWORD,ecr.),(DOMAIN-KEYWORD,ecr-fips.))))"]。
+   保留点号和连字符，禁止将 ECR 缩写为裸 ecr。
+2. 有 wildcards 时，给每个模板加 DOMAIN-WILDCARD, 前缀。原样保留 *、? 和字符集。
+   仅这些模板允许采用简化通配符，包括 OCIR、政府云控制台、Google Storage 和 ChatGPT。
+3. 有 pairs 字段时，每个 [平台后缀,业务关键词] 必须各生成一条 AND，不得省略或交叉搭配。
+   例如 [["amazonaws.com","ecr."]] 对应 loon 数组
+   ["AND,((DOMAIN-SUFFIX,amazonaws.com),(DOMAIN-KEYWORD,ecr.))"]。
+   严格保留点号和连字符。只输出这两个子条件，不附策略。本地会追加主机位置、字符集和地域限制。
+4. 有 official 时保留逐端点匹配，以下指令由本地展开：
+   (^|\.) 开头返回 ["@suffix"]，.+\. 开头返回 ["@subdomain"]，^ 开头返回 ["@exact"]。
+   阿里云 OSS 香港和海外仅按公网端点表生成，不得用关键词或通配符覆盖内网及 PrivateLink。
+5. special 为 covered 返回 ["@covered"]，本地会再检查同组父域。
+6. 其余正则只允许完整等价的域名规则。(^|\.) 开头用 DOMAIN-SUFFIX。
 展开有限分组、分支、可选项。字符集、.、.*、.+ 可转为 DOMAIN-WILDCARD 的字符集、?、*、?*。
 通配符后缀需要分别给出本身和 *. 子域。含 \d+、[^.]+、字符集重复、{n} 等未支持结构
 或无法完整等价转换时，loon 返回空数组。禁止 URL-REGEX 和 DOMAIN-REGEX。
@@ -27,9 +46,9 @@ geosite: 由本地展开，两端都保留原选择器和属性。例如 geosite
 SCHEMA = {
     "type": "object", "additionalProperties": False, "required": ["rules"],
     "properties": {"rules": {"type": "array", "items": {
-        "type": "object", "additionalProperties": False, "required": ["oxidns", "loon"],
+        "type": "object", "additionalProperties": False, "required": ["index", "loon"],
         "properties": {
-            "oxidns": {"type": "string"},
+            "index": {"type": "integer"},
             "loon": {"type": "array", "items": {"type": "string"}},
         },
     }}},
@@ -40,8 +59,24 @@ def git(*args):
     return subprocess.check_output(["git", *args])
 
 
-def call_codex(rules):
-    print(f"Codex 正在转换 {len(rules)} 条新增或修改的规则", flush=True)
+def call_codex(rules, catalog):
+    print(f"Codex 正在转换 {len(rules)} 条规则", flush=True)
+    inputs = []
+    for index, rule in enumerate(rules, 1):
+        item = {"index": index, "rule": rule}
+        if rule.startswith("regexp:"):
+            plan = loon.project(rule[7:], catalog)
+            if plan.directive == "@scoped":
+                item["suffixes"], item["keywords"] = loon_logic.COMBINATIONS[rule[7:]]
+            elif plan.directive == "@glob":
+                item["wildcards"] = loon_logic.WILDCARDS[rule[7:]]
+            elif plan.directive == "@and":
+                item["pairs"] = loon_logic.pairs(plan.entries)
+            elif plan.listed + plan.derived:
+                item["official"] = plan.listed + plan.derived
+            elif plan.directive:
+                item["special"] = plan.directive[1:]
+        inputs.append(item)
     with TemporaryDirectory() as tmp:
         schema = Path(tmp) / "schema.json"
         output = Path(tmp) / "output.json"
@@ -49,14 +84,15 @@ def call_codex(rules):
         process = subprocess.run(
             [
                 "codex", "exec", "--ephemeral", "--json", "--skip-git-repo-check",
-                "--sandbox", "read-only", "--no-subagents", "-c", "web_search=disabled",
+                "--sandbox", "read-only", "-c", "web_search=disabled",
+                "-c", "features.multi_agent=false", "-c", "features.multi_agent_v2=false",
                 "-c", "model_reasoning_effort=low", "-c", "project_doc_max_bytes=0",
                 "-c", "skills.max_context_tokens=1", "-c", "features.shell_tool=false",
                 "-c", "features.unified_exec=false", "-c", "features.apps=false",
                 "-c", "features.plugins=false", "--output-schema", schema,
                 "--output-last-message", output, "-",
             ],
-            cwd=tmp, input=(PROMPT + json.dumps(rules, ensure_ascii=False)).encode(),
+            cwd=tmp, input=(PROMPT + json.dumps(inputs, ensure_ascii=False)).encode(),
             stdout=subprocess.PIPE, stderr=subprocess.PIPE,
         )
         if process.returncode:
@@ -65,22 +101,42 @@ def call_codex(rules):
         return json.loads(output.read_text(encoding="utf-8"))["rules"]
 
 
-def translate(rules):
+def translate(rules, catalog=None):
     if not rules:
         return {}
-    result = call_codex(rules)
+    if catalog is None:
+        catalog = loon.load_catalog()
+    result = call_codex(rules, catalog)
     if len(result) != len(rules):
         raise ValueError("Codex 返回的规则数量不匹配")
     translations = {}
-    for source, pair in zip(rules, result):
-        expected = [source] if source.startswith("geosite:") else loon.convert([source])[0]
-        if pair["oxidns"] != source or not isinstance(pair["loon"], list) or sorted(pair["loon"]) != sorted(expected):
-            raise ValueError(f"Codex 转换结果与源规则不一致，已停止提交 {source}")
+    for index, (source, pair) in enumerate(zip(rules, result), 1):
+        if pair["index"] != index:
+            raise ValueError(f"Codex 返回的规则序号不匹配，预期 {index}，收到 {pair['index']!r}")
+        if source.startswith("regexp:"):
+            plan = loon.project(source[7:], catalog)
+            if plan.directive in ("@glob", "@scoped"):
+                # 按完整表达式校验后缀、关键词、分隔符和 OR 嵌套，拒绝扩大批准范围。
+                expected = plan.entries
+            elif plan.directive == "@and":
+                expected = [
+                    loon_logic.logic("AND", "DOMAIN-SUFFIX," + suffix, "DOMAIN-KEYWORD," + keyword)
+                    for suffix, keyword in loon_logic.pairs(plan.entries)
+                ]
+            else:
+                expected = [plan.directive] if plan.directive else plan.entries
+        else:
+            expected = [source] if source.startswith("geosite:") else loon.convert([source])[0]
+        actual = pair["loon"]
+        if (not isinstance(actual, list) or not all(isinstance(entry, str) for entry in actual)
+                or sorted(actual) != sorted(expected)):
+            raise ValueError(f"Codex 第 {index} 条转换结果与源规则不一致，已停止提交 {source}\n"
+                             f"预期 {expected!r}\n收到 {actual!r}")
         # 同一正则的分支可能按不同顺序返回，与全量刷新保持一致。
-        if len(expected) > 1:
-            order = {item: pos for pos, item in enumerate(expected)}
-            pair["loon"].sort(key=order.get)
-        translations[source] = pair
+        if actual != expected:
+            order = {entry: pos for pos, entry in enumerate(expected)}
+            actual.sort(key=order.get)
+        translations[source] = actual
     return translations
 
 
@@ -140,13 +196,14 @@ def main():
     old = snapshot(head.stdout.strip()) if head.returncode == 0 else {}
     groups = snapshot(tree)
     changed = {k for k in old.keys() | groups.keys() if old.get(k) != groups.get(k)}
-    if not changed:
+    catalog_changed = bool(git("diff", "--cached", "--name-only", "--", loon.CATALOG))
+    if not changed and not catalog_changed:
         return
     additions = dict.fromkeys(
         rule for key, rules in groups.items() if key in changed
         for rule in rules if rule not in old.get(key, ())
     )
-    translations = translate(list(additions))
+    catalog = loon.load_catalog(git("cat-file", "blob", f"{tree}:{loon.CATALOG}"))
     # 未变的组沿用上次展开的快照，避免上游域名库更新污染本次提交。
     for level, route in groups.keys() - changed:
         name = f"oxidns/{level}-{route}.list"
@@ -154,9 +211,13 @@ def main():
         groups[level, route] = [line for line in data.splitlines() if line and not line.startswith("#")]
     dat = os.environ.get("GEOSITE_DAT")
     sites = generate.export_geosite(groups, Path(dat) if dat else None)
-    files = generate.render(groups, sites, translations)
+    # render 会按暂存的快照重新计算所有分组，包括从 GeoSite 展开的历史正则。
+    translations = translate(list(additions), catalog)
+    files = generate.render(groups, sites, translations, catalog=catalog)
     generate.check_oxidns(files)
-    targets = {"oxidns/sequence.yaml", "loon/remote-rules.conf", "loon/unconverted.txt"}
+    targets = {"oxidns/sequence.yaml", "loon/remote-rules.conf"}
+    if catalog_changed:
+        targets.update(f"loon/{level}-{route}.list" for level, route in groups)
     targets.update(f"{folder}/{level}-{route}.list" for level, route in changed for folder in ("oxidns", "loon"))
     stage(tree, files, targets)
 

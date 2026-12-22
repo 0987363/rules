@@ -122,6 +122,8 @@ DOMAIN-SUFFIX,oracleinfinity.io
 DOMAIN-SUFFIX,sun.com
 DOMAIN-SUFFIX,virtualbox.org
 DOMAIN-SUFFIX,cloud.oracle.eu
+DOMAIN-WILDCARD,console.*.oraclegovcloud.com
+DOMAIN-WILDCARD,console.*.oraclegovcloud.uk
 DOMAIN-SUFFIX,portal.azure.us
 DOMAIN-SUFFIX,login.microsoftonline.us
 DOMAIN-SUFFIX,cloud.ibm.com

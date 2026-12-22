@@ -732,3 +732,4 @@ DOMAIN,vscode.blob.core.windows.net
 DOMAIN,vscode.download.prss.microsoft.com
 DOMAIN,vscode.search.windows.net
 DOMAIN,vsmarketplacebadge.apphb.com
+AND,((DOMAIN-SUFFIX,amazonaws.com),(DOMAIN-KEYWORD,dkr.ecr.),(OR,((DOMAIN-WILDCARD,*.dkr.ecr.[a-z][a-z]-[a-z][a-z][a-z]-[a-z][a-z][a-z][a-z]-[0-9].amazonaws.com),(DOMAIN-WILDCARD,*.dkr.ecr.[a-z][a-z]-[a-z][a-z][a-z][a-z]-[0-9].amazonaws.com),(DOMAIN-WILDCARD,*.dkr.ecr.[a-z][a-z]-[a-z][a-z][a-z][a-z][a-z]-[0-9].amazonaws.com),(DOMAIN-WILDCARD,*.dkr.ecr.[a-z][a-z]-[a-z][a-z][a-z][a-z][a-z][a-z][a-z]-[0-9].amazonaws.com),(DOMAIN-WILDCARD,*.dkr.ecr.[a-z][a-z]-[a-z][a-z][a-z][a-z][a-z][a-z][a-z][a-z][a-z]-[0-9].amazonaws.com))))
