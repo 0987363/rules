@@ -66,6 +66,23 @@ domain:i.redd.it
 domain:preview.redd.it
 domain:external-preview.redd.it
 
+# Telegram Web 文件上传与下载，普通连接仍由 geosite:telegram 匹配
+domain:pluto-1.web.telegram.org
+domain:venus-1.web.telegram.org
+domain:aurora-1.web.telegram.org
+domain:vesta-1.web.telegram.org
+domain:flora-1.web.telegram.org
+domain:kws1-1.web.telegram.org
+domain:kws2-1.web.telegram.org
+domain:kws3-1.web.telegram.org
+domain:kws4-1.web.telegram.org
+domain:kws5-1.web.telegram.org
+domain:zws1-1.web.telegram.org
+domain:zws2-1.web.telegram.org
+domain:zws3-1.web.telegram.org
+domain:zws4-1.web.telegram.org
+domain:zws5-1.web.telegram.org
+
 # 维基媒体文件主机优先于新闻清单中的 Wikimedia 分组
 domain:upload.wikimedia.org
 
