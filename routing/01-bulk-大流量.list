@@ -126,6 +126,24 @@ domain:get.microsoft.com
 # OneDrive 客户端更新
 domain:oneclient.sfx.ms
 
+# Microsoft OneCDN 公共资源及 Office for Mac 更新
+domain:res.public.onecdn.static.microsoft
+regexp:(^|\.)res-[0-9][0-9]?\.public\.onecdn\.static\.microsoft$
+
+# Adobe Acrobat 和 Acrobat Reader 安装包及更新
+domain:ardownload.adobe.com
+domain:ardownload2.adobe.com
+domain:ardownload3.adobe.com
+domain:armdl.adobe.com
+
+# Adobe Creative Cloud 应用分发及软件更新，ccmdls.adobe.com 保留国内直连
+domain:ccmdl.adobe.com
+domain:swupdl.adobe.com
+
+# Adobe 通用软件下载及旧产品资源
+domain:download.adobe.com
+domain:download.macromedia.com
+
 # Lark 客户端下载与更新
 domain:lf16-larkversion.larksuitecdn.com
 

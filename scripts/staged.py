@@ -28,8 +28,8 @@ geosite: 由本地展开，保留原选择器和属性。例如第 2 条 geosite
    示例 suffixes=["amazonaws.com"], keywords=["ecr.","ecr-fips."] 对应
    ["AND,((DOMAIN-SUFFIX,amazonaws.com),(OR,((DOMAIN-KEYWORD,ecr.),(DOMAIN-KEYWORD,ecr-fips.))))"]。
    保留点号和连字符，禁止将 ECR 缩写为裸 ecr。
-2. 有 wildcards 时，给每个模板加 DOMAIN-WILDCARD, 前缀。原样保留 *、? 和字符集。
-   仅这些模板允许采用简化通配符，包括 OCIR、政府云控制台、Google Storage 和 ChatGPT。
+2. 有 wildcards 时，模板已在本地展开。逐项只加 DOMAIN-WILDCARD, 前缀，不再解析正则。
+   原样保留 *、? 和字符集，禁止把 [0-9] 改成 ?，不得合并或省略子域模板。
 3. 有 pairs 字段时，每个 [平台后缀,业务关键词] 必须各生成一条 AND，不得省略或交叉搭配。
    例如 [["amazonaws.com","ecr."]] 对应 loon 数组
    ["AND,((DOMAIN-SUFFIX,amazonaws.com),(DOMAIN-KEYWORD,ecr.))"]。
@@ -69,8 +69,11 @@ def call_codex(rules, catalog):
             plan = loon.project(rule[7:], catalog)
             if plan.directive == "@scoped":
                 item["suffixes"], item["keywords"] = loon_logic.COMBINATIONS[rule[7:]]
-            elif plan.directive == "@glob":
-                item["wildcards"] = loon_logic.WILDCARDS[rule[7:]]
+            elif plan.directive == "@glob" or (
+                not plan.directive and plan.entries
+                and all(entry.startswith("DOMAIN-WILDCARD,") for entry in plan.entries)
+            ):
+                item["wildcards"] = [entry.split(",", 1)[1] for entry in plan.entries]
             elif plan.directive == "@and":
                 item["pairs"] = loon_logic.pairs(plan.entries)
             elif plan.listed + plan.derived:
