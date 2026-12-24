@@ -1,3 +1,10 @@
+# Microsoft 事件及诊断数据上报
+domain:events.data.microsoft.com
+
+# OpenAI 文件上传与下载，交互沙箱仍走 AI 服务线路
+domain:files.oaiusercontent.com
+domain:sdmntprindiasocentral.oaiusercontent.com
+
 # 上传线路承载镜像层和对象存储的较大上行流量
 
 # 容器镜像仓库

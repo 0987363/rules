@@ -1,4 +1,7 @@
 # 由 scripts/generate.py 自动生成，请修改 routing/ 下的源文件。
+DOMAIN-SUFFIX,events.data.microsoft.com
+DOMAIN-SUFFIX,files.oaiusercontent.com
+DOMAIN-SUFFIX,sdmntprindiasocentral.oaiusercontent.com
 DOMAIN-SUFFIX,azurecr.io
 DOMAIN-SUFFIX,docker.io
 DOMAIN-SUFFIX,ecr.aws
