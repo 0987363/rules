@@ -87,10 +87,10 @@ def call_codex(rules, catalog):
         schema.write_text(json.dumps(SCHEMA), encoding="utf-8")
         process = subprocess.run(
             [
-                "codex", "exec", "--ephemeral", "--json", "--skip-git-repo-check",
+                "codex", "exec", "-m", "gpt-6.3-astra", "--ephemeral", "--json", "--skip-git-repo-check",
                 "--sandbox", "read-only", "-c", "web_search=disabled",
                 "-c", "features.multi_agent=false", "-c", "features.multi_agent_v2=false",
-                "-c", "model_reasoning_effort=low", "-c", "project_doc_max_bytes=0",
+                "-c", "model_reasoning_effort=medium", "-c", "project_doc_max_bytes=0",
                 "-c", "skills.max_context_tokens=1", "-c", "features.shell_tool=false",
                 "-c", "features.unified_exec=false", "-c", "features.apps=false",
                 "-c", "features.plugins=false", "--output-schema", schema,

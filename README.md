@@ -25,7 +25,7 @@ wt step commit --stage=none
 
 | 优先级 | 解析方向 | 范围与示例 |
 | --- | --- | --- |
-| 01 | 国内 | AWS、Amazon、Azure、Microsoft、Apple 的大陆规则，Windows 更新、飞书、`larkoffice.com`、青云存储、`ecotopiago.com` 和 `mootunego.com` |
+| 01 | 国内 | AWS、Amazon、Azure、Microsoft、Apple 的大陆规则，国内网盘（`category-netdisk-cn`）、Windows 更新、飞书、`larkoffice.com`、青云存储、`ecotopiago.com` 和 `mootunego.com` |
 | 02 | 海外 | 需要优先海外解析的例外，包括 Google 整组、香港及海外 OSS、Lark 国际版等 |
 | 03 | 国内 | 通用 `geosite:cn` 分组 |
 

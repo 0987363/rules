@@ -12,6 +12,7 @@ plugins:
         - "apple@cn"
         - "aws@cn"
         - "azure@cn"
+        - "category-netdisk-cn"
         - "feishu"
         - "microsoft@cn"
         - "win-update"
